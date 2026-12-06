@@ -102,9 +102,9 @@
   color: var(--white);
 }
 
-/* ensure label under image defaults to dark text when not selected */
+/* Keep the unselected card title readable in both color schemes. */
 .card .title-1 {
-  color: #111111;
+  color: inherit;
 }
 
 label.link {
