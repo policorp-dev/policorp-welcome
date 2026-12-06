@@ -201,5 +201,17 @@
         </child>
       </object>
     </child>
+
+    <child>
+      <object class="GtkLabel" id="theme_status_label">
+        <property name="visible">False</property>
+        <property name="wrap">True</property>
+        <property name="halign">center</property>
+        <property name="justify">center</property>
+        <style>
+          <class name="dimmed"/>
+        </style>
+      </object>
+    </child>
   </template>
 </interface>
