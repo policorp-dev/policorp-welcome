@@ -16,6 +16,7 @@ from pages.system_specifications.system_specifications import SystemSpecificatio
 from pages.users_management.users_management import UsersManagementPage
 
 _UI_FILE = str(Path(__file__).with_name("main_menu.ui"))
+_PASSWORD_HELPER = Path("/usr/share/policorp-linux-welcome/scripts/update-config")
 
 @Gtk.Template(filename=_UI_FILE)
 class MainMenuPage(Gtk.Box):
@@ -128,6 +129,15 @@ class MainMenuPage(Gtk.Box):
 
     def on_password_window_released(self, *_args: object) -> None:
         title = (self.password_title.get_label() or "").strip()
+        if not _PASSWORD_HELPER.is_file():
+            try:
+                subprocess.Popen(
+                    ["gnome-control-center", "system", "users"],
+                    start_new_session=True,
+                )
+            except OSError:
+                pass
+            return
         self.emit("open-page", "admin_password", title)
 
     def on_codec_installer_released(self, *_args: object) -> None:
