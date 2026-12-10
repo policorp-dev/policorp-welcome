@@ -309,7 +309,7 @@
                 <class name="activatable"/>
               </style>
               <child>
-                <object class="GtkGestureClick"/>
+                <object class="GtkGestureClick" id="gst_codec_installer"/>
               </child>
               <layout>
                 <property name="column">1</property>

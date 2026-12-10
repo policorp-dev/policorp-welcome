@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+import subprocess
 from pathlib import Path
 from typing import Dict, Any
 
@@ -30,6 +31,7 @@ class MainMenuPage(Gtk.Box):
     gst_password_window: Gtk.GestureClick = Gtk.Template.Child()
     gst_system_customization: Gtk.GestureClick = Gtk.Template.Child()
     gst_users_management: Gtk.GestureClick = Gtk.Template.Child()
+    gst_codec_installer: Gtk.GestureClick = Gtk.Template.Child()
     gst_system_introduction: Gtk.GestureClick = Gtk.Template.Child()
     gst_system_specifications: Gtk.GestureClick = Gtk.Template.Child()
     video_link: Gtk.Button = Gtk.Template.Child()
@@ -42,6 +44,7 @@ class MainMenuPage(Gtk.Box):
         super().__init__(**kwargs)
         self.init_template()
         self.gst_password_window.connect("released", self.on_password_window_released)
+        self.gst_codec_installer.connect("released", self.on_codec_installer_released)
         try:
             self.gst_system_customization.connect("released", self.on_system_customization_released)
         except Exception:
@@ -126,6 +129,32 @@ class MainMenuPage(Gtk.Box):
     def on_password_window_released(self, *_args: object) -> None:
         title = (self.password_title.get_label() or "").strip()
         self.emit("open-page", "admin_password", title)
+
+    def on_codec_installer_released(self, *_args: object) -> None:
+        installer = Path("/usr/share/policorp-codecs/codec-multimedia")
+        if not installer.is_file():
+            self._show_codec_installer_error(
+                "O instalador de codecs multimídia não está disponível neste sistema."
+            )
+            return
+
+        try:
+            subprocess.Popen([str(installer)], start_new_session=True)
+        except OSError as error:
+            self._show_codec_installer_error(
+                f"Não foi possível iniciar o instalador de codecs multimídia: {error}"
+            )
+
+    def _show_codec_installer_error(self, message: str) -> None:
+        root = self.get_root()
+        parent = root if isinstance(root, Gtk.Window) else None
+        dialog = Adw.MessageDialog.new(
+            parent, "Instalar Codecs Multimídia", message
+        )
+        dialog.add_response("close", "Fechar")
+        dialog.set_default_response("close")
+        dialog.set_close_response("close")
+        dialog.present()
 
     def on_system_customization_released(self, *_args: object) -> None:
         title = (self.system_customization_title.get_label() or "").strip()
