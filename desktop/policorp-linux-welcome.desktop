@@ -1,5 +1,6 @@
 [Desktop Entry]
 Type=Application
 Name=Policorp Linux Welcome
+Exec=/usr/share/policorp-linux-welcome/policorp-linux-welcome
 Icon=home
 NoDisplay=true

@@ -23,14 +23,18 @@ As dependências necessárias para a execução do projeto estão listadas no fi
 
 
 ### Dependências de Execução
-gir1.2-gtk-3.0
-gir1.2-webkit2-4.1
+gir1.2-adw-1
+gir1.2-gtk-4.0
+lsb-release
+pciutils
 pkexec
+passwd
+procps
 python3
-python3-apt
 python3-gi
-python3-notify2
-xdotool
+sed
+sudo
+util-linux
 whois
 
 
@@ -38,7 +42,7 @@ whois
 - 1. Instalar dependências do sistema
 
 ```
-sudo apt install gir1.2-webkit2-4.1 python3-notify2 python3-apt xdotool whois sassc
+sudo apt install gir1.2-adw-1 gir1.2-gtk-4.0 lsb-release pciutils pkexec passwd procps python3 python3-gi sed sudo util-linux whois
 ```
 
 - 2. Clonar o repositório
@@ -48,17 +52,13 @@ git clone [https://github.com/policorp-dev/policorp-welcome.git](https://github.
 cd policorp-welcome
 ```
 
-- 3. Compilar os ficheiros CSS (Sass)
-
-```
-bash sassc-compile.sh
-```
-
-- 4. Rodar script localmente
+- 3. Executar a aplicação atual pelo inicializador
 
 ```
 ./policorp-linux-welcome
 ```
+
+O inicializador configura o locale a partir do ambiente da sessão antes de importar a aplicação. Para testar com outro idioma, defina `LANG` ao iniciar, por exemplo `LANG=pt_BR.UTF-8 ./policorp-linux-welcome`; `LC_ALL` e `LC_MESSAGES` mantêm a precedência padrão do sistema, e `LANGUAGE` continua disponível para gettext. A seleção do locale não cria traduções: os catálogos gettext ainda precisam ser implementados para que os textos sejam traduzidos.
 
 # Criação do pacote
 
@@ -66,16 +66,16 @@ bash sassc-compile.sh
 
 ```
 sudo apt update
-sudo apt install devscripts
+sudo apt install build-essential debhelper devscripts
 ```
 
 - 2. Crie o pacote .deb
 
 ```
-debuild -uc -us -d
+debuild -uc -us
 ```
 
-O pacote `policorp-linux-welcome_2.0.Policorp-*_amd64.deb` será gerado.
+O pacote `.deb` será gerado no diretório pai do checkout.
 
 # Licença
 - Este projeto é software livre; pode redistribuí-lo e/ou modificá-lo sob os termos da GNU General Public License (GPL) versão 2 ou superior.

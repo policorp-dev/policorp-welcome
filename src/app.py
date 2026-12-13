@@ -11,6 +11,7 @@ run:
 
 from __future__ import annotations
 
+import gzip
 import re
 import shlex
 import subprocess
@@ -36,15 +37,25 @@ _COMPANY_NAMES = {
 
 
 def _read_app_version(changelog_path: Path | None = None) -> str:
-    path = changelog_path or Path(__file__).resolve().parent.parent / "debian" / "changelog"
-    try:
-        with path.open(encoding="utf-8") as changelog:
-            header = changelog.readline()
-    except (OSError, UnicodeError):
-        return _NOT_AVAILABLE
+    paths = (changelog_path,) if changelog_path is not None else (
+        Path(__file__).resolve().parent.parent / "debian" / "changelog",
+        Path("/usr/share/doc/policorp-linux-welcome/changelog.Debian.gz"),
+    )
+    for path in paths:
+        try:
+            if path.suffix == ".gz":
+                with gzip.open(path, "rt", encoding="utf-8") as changelog:
+                    header = changelog.readline()
+            else:
+                with path.open(encoding="utf-8") as changelog:
+                    header = changelog.readline()
+        except (OSError, UnicodeError):
+            continue
 
-    match = re.match(r"^\S+\s+\(([^()\s]+)\)(?:\s|$)", header)
-    return match.group(1) if match else _NOT_AVAILABLE
+        match = re.match(r"^\S+\s+\(([^()\s]+)\)(?:\s|$)", header)
+        if match:
+            return match.group(1)
+    return _NOT_AVAILABLE
 
 
 def _read_system_name(os_release_path: Path | None = None) -> str:
