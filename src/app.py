@@ -11,8 +11,13 @@ run:
 
 from __future__ import annotations
 
+import re
+import shlex
+import subprocess
 import sys
+import threading
 from pathlib import Path
+from typing import Callable
 
 import gi
 
@@ -20,6 +25,76 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw, Gtk, Gio, GLib
 import ui_utils as ui
+
+
+_NOT_AVAILABLE = "Não disponível"
+_DEFAULT_COMPANY_NAME = "Policorp Tecnologia Ltda"
+_COMPANY_NAMES = {
+    "vaio": "VAIO",
+    "positivo": "Positivo Tecnologia SA",
+}
+
+
+def _read_app_version(changelog_path: Path | None = None) -> str:
+    path = changelog_path or Path(__file__).resolve().parent.parent / "debian" / "changelog"
+    try:
+        with path.open(encoding="utf-8") as changelog:
+            header = changelog.readline()
+    except (OSError, UnicodeError):
+        return _NOT_AVAILABLE
+
+    match = re.match(r"^\S+\s+\(([^()\s]+)\)(?:\s|$)", header)
+    return match.group(1) if match else _NOT_AVAILABLE
+
+
+def _read_system_name(os_release_path: Path | None = None) -> str:
+    path = os_release_path or Path("/etc/os-release")
+    try:
+        lines = path.read_text(encoding="utf-8").splitlines()
+    except (OSError, UnicodeError):
+        return "Policorp Linux"
+
+    for line in lines:
+        key, separator, value = line.partition("=")
+        if key != "PRETTY_NAME" or not separator:
+            continue
+        try:
+            parsed = shlex.split(value, posix=True)
+        except ValueError:
+            return "Policorp Linux"
+        return parsed[0] if len(parsed) == 1 and parsed[0] else "Policorp Linux"
+    return "Policorp Linux"
+
+
+def _company_name_for_profile(profile: str | None) -> str:
+    return _COMPANY_NAMES.get(profile or "", _DEFAULT_COMPANY_NAME)
+
+
+def _company_name_from_profile(profile_lookup: Callable[[], str | None]) -> str:
+    try:
+        profile = profile_lookup()
+    except Exception:
+        profile = None
+    return _company_name_for_profile(profile)
+
+
+def _legacy_oem_profile() -> str:
+    for profile, command in (
+        ("vaio", "dpkg -l | grep -q oem-vaio"),
+        ("positivo", "dpkg -l | grep -q oem-positivo"),
+    ):
+        try:
+            if subprocess.run(command, shell=True).returncode == 0:
+                return profile
+        except Exception:
+            pass
+    return "policorp"
+
+
+APP_NAME = "Policorp Linux Welcome"
+APP_VERSION = _read_app_version()
+SYSTEM_NAME = _read_system_name()
+APP_ICON = "home"
 
 
 class SimpleAdwApp(Adw.Application):
@@ -31,12 +106,23 @@ class SimpleAdwApp(Adw.Application):
 
         Adw.init()
         self.selected_header_title = ""
+        self.about_window: Adw.AboutWindow | None = None
+        self._about_company_name: str | None = None
+        self._about_company_lookup_started = False
 
         try:
             ui.apply_material_icons_font()
         except Exception as e:
             # do not break startup on font load failure
             print(f"error applying material icons font at startup: {e}", file=sys.stderr)
+
+        self._start_about_company_lookup()
+
+    def _start_about_company_lookup(self) -> None:
+        if self._about_company_lookup_started:
+            return
+        self._about_company_lookup_started = True
+        threading.Thread(target=self._load_about_company, daemon=True).start()
 
     def do_activate(self) -> None:
         existing = self.props.active_window
@@ -65,7 +151,9 @@ class SimpleAdwApp(Adw.Application):
 
         view_stack = builder.get_object("view_stack")
         back_button = builder.get_object("back_button")
+        about_button = builder.get_object("about_button")
         header_title_label = builder.get_object("header_title_label")
+        about_button.update_property([Gtk.AccessibleProperty.LABEL], ["Sobre"])
 
         # small helper to update back button visibility
         def update_back_visibility() -> None:
@@ -81,6 +169,7 @@ class SimpleAdwApp(Adw.Application):
             view_stack.props.visible_child_name = "main_menu"
 
         back_button.connect("clicked", on_back_clicked)
+        about_button.connect("clicked", lambda _button: self._show_about(window))
 
         view_stack.connect("notify::visible-child-name", lambda *_: update_back_visibility())
 
@@ -105,6 +194,42 @@ class SimpleAdwApp(Adw.Application):
         update_back_visibility()
 
         window.present()
+
+    def _show_about(self, main_window: Adw.ApplicationWindow) -> None:
+        if self.about_window is not None and self.about_window.get_visible():
+            self.about_window.present()
+            return
+
+        about_window = Adw.AboutWindow(
+            application=self,
+            transient_for=main_window,
+            modal=True,
+            title="Sobre",
+            application_name=APP_NAME,
+            version=APP_VERSION,
+            developer_name=self._about_company_name or "Carregando…",
+            comments=SYSTEM_NAME,
+            application_icon=APP_ICON,
+        )
+        about_window.connect("close-request", self._on_about_closed)
+        self.about_window = about_window
+        about_window.present()
+
+    def _on_about_closed(self, about_window: Adw.AboutWindow) -> bool:
+        if self.about_window is about_window:
+            self.about_window = None
+        return False
+
+    def _load_about_company(self) -> None:
+        company_name = _company_name_from_profile(_legacy_oem_profile)
+        GLib.idle_add(self._apply_about_company, company_name)
+
+    def _apply_about_company(self, company_name: str) -> bool:
+        self._about_company_name = company_name
+        about_window = self.about_window
+        if about_window is not None and about_window.get_visible():
+            about_window.set_property("developer-name", company_name)
+        return GLib.SOURCE_REMOVE
 
 
 def main(argv: list[str] | None = None) -> int:

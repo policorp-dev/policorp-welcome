@@ -22,6 +22,13 @@
                 <property name="css-classes">flat</property>
               </object>
             </child>
+            <child type="end">
+              <object class="GtkButton" id="about_button">
+                <property name="icon-name">help-about-symbolic</property>
+                <property name="tooltip-text">Sobre</property>
+                <property name="css-classes">flat</property>
+              </object>
+            </child>
             <property name="title-widget">
               <object class="GtkLabel" id="header_title_label">
                 <property name="visible">False</property>
