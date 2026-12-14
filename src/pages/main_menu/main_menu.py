@@ -52,6 +52,7 @@ class MainMenuPage(Gtk.Box):
     linkedin_avatar: Adw.Avatar = Gtk.Template.Child()
     youtube_avatar: Adw.Avatar = Gtk.Template.Child()
     password_title: Gtk.Label = Gtk.Template.Child()
+    password_warning: Adw.Banner = Gtk.Template.Child()
     gst_password_window: Gtk.GestureClick = Gtk.Template.Child()
     gst_system_customization: Gtk.GestureClick = Gtk.Template.Child()
     gst_users_management: Gtk.GestureClick = Gtk.Template.Child()
@@ -83,6 +84,10 @@ class MainMenuPage(Gtk.Box):
             [Gtk.AccessibleProperty.LABEL], ["YouTube"]
         )
         self.set_oem_profile(oem_profile)
+        self.set_password_warning_visible(False)
+        self.password_warning.connect(
+            "button-clicked", self.on_password_window_released
+        )
         self.gst_password_window.connect("released", self.on_password_window_released)
         self.gst_codec_installer.connect("released", self.on_codec_installer_released)
         try:
@@ -150,6 +155,9 @@ class MainMenuPage(Gtk.Box):
         self.linkedin_link.set_sensitive(True)
         self.youtube_link.set_uri(youtube_url)
         self.youtube_link.set_sensitive(True)
+
+    def set_password_warning_visible(self, visible: bool) -> None:
+        self.password_warning.set_revealed(visible)
 
     def card_titles(self) -> Dict[str, str]:
         mapping = {

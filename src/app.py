@@ -3,7 +3,7 @@
 simple gtk4 + libadwaita app using a .ui for the main window
 
 runtime requirements (see Dockerfile):
-- python3-gi, gir1.2-gtk-4.0, gir1.2-adw-1
+- python3-gi, gir1.2-gtk-4.0, gir1.2-adw-1 (>= 1.7)
 
 run:
   python3 src/app.py
@@ -17,7 +17,9 @@ import locale
 import os
 import re
 import shlex
+import subprocess
 import sys
+import threading
 from pathlib import Path
 
 from oem import (
@@ -166,6 +168,36 @@ def _read_system_name(os_release_path: Path | None = None) -> str:
     return "Policorp Linux"
 
 
+def _has_installed_oem_package() -> bool:
+    try:
+        result = subprocess.run(
+            [
+                "dpkg-query",
+                "-W",
+                "-f=${db:Status-Abbrev} ${binary:Package}\\n",
+            ],
+            capture_output=True,
+            check=False,
+            text=True,
+            timeout=15,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return False
+
+    if result.returncode != 0:
+        return False
+
+    for line in result.stdout.splitlines():
+        fields = line.split(maxsplit=1)
+        if (
+            len(fields) == 2
+            and fields[0].startswith("ii")
+            and "oem" in fields[1]
+        ):
+            return True
+    return False
+
+
 APP_NAME = "Policorp Linux Welcome"
 APP_VERSION = _read_app_version()
 SYSTEM_NAME = _read_system_name()
@@ -184,12 +216,43 @@ class SimpleAdwApp(Adw.Application):
         self.about_window: Adw.AboutWindow | None = None
         self._oem_profile = APP_OEM_PROFILE
         self._about_company_name = company_name_for_profile(self._oem_profile)
+        self._oem_check_complete = False
+        self._has_oem_package = False
+        self._close_requested = False
+        self._allow_main_window_close = False
+        self._main_window: Adw.ApplicationWindow | None = None
+        self._view_stack: Adw.ViewStack | None = None
+        self._main_menu = None
+        self._exit_warning_dialog: Adw.AlertDialog | None = None
 
         try:
             ui.apply_material_icons_font()
         except Exception as e:
             # do not break startup on font load failure
             print(f"error applying material icons font at startup: {e}", file=sys.stderr)
+
+        threading.Thread(target=self._check_oem_packages, daemon=True).start()
+
+    def _check_oem_packages(self) -> None:
+        has_oem_package = _has_installed_oem_package()
+        GLib.idle_add(self._apply_oem_check_result, has_oem_package)
+
+    def _apply_oem_check_result(self, has_oem_package: bool) -> bool:
+        self._oem_check_complete = True
+        self._has_oem_package = has_oem_package
+
+        if self._main_menu is not None:
+            self._main_menu.set_password_warning_visible(has_oem_package)
+
+        if self._close_requested:
+            self._close_requested = False
+            if has_oem_package:
+                self._show_exit_warning()
+            elif self._main_window is not None:
+                self._allow_main_window_close = True
+                self._main_window.close()
+
+        return GLib.SOURCE_REMOVE
 
     def do_activate(self) -> None:
         _set_message_locale(os.environ.get("LANGUAGE"))
@@ -218,8 +281,11 @@ class SimpleAdwApp(Adw.Application):
         window = builder.get_object("main_window")
 
         window.set_application(self)
+        self._main_window = window
+        window.connect("close-request", self._on_main_window_close_request)
 
         view_stack = builder.get_object("view_stack")
+        self._view_stack = view_stack
         back_button = builder.get_object("back_button")
         about_button = builder.get_object("about_button")
         header_title_label = builder.get_object("header_title_label")
@@ -252,6 +318,10 @@ class SimpleAdwApp(Adw.Application):
             return
 
         main_menu = MainMenuPage(oem_profile=self._oem_profile)
+        self._main_menu = main_menu
+        main_menu.set_password_warning_visible(
+            self._oem_check_complete and self._has_oem_package
+        )
         main_menu.register_pages(view_stack)
 
         def on_open_page(_page: object, target_page: str, card_title: str) -> None:
@@ -264,6 +334,62 @@ class SimpleAdwApp(Adw.Application):
         update_back_visibility()
 
         window.present()
+
+    def _on_main_window_close_request(
+        self, _window: Adw.ApplicationWindow
+    ) -> bool:
+        if self._allow_main_window_close:
+            self._allow_main_window_close = False
+            return False
+
+        if not self._oem_check_complete:
+            self._close_requested = True
+            return True
+
+        if not self._has_oem_package:
+            return False
+
+        self._show_exit_warning()
+        return True
+
+    def _show_exit_warning(self) -> None:
+        if self._main_window is None:
+            return
+        if self._exit_warning_dialog is not None:
+            self._exit_warning_dialog.present(self._main_window)
+            return
+
+        dialog = Adw.AlertDialog.new(
+            _("Lembrete de segurança"),
+            _("Considere alterar a senha do administrador antes de fechar o aplicativo."),
+        )
+        dialog.add_response("cancel", _("Cancelar"))
+        dialog.add_response("close-anyway", _("Fechar mesmo assim"))
+        dialog.add_response("change-password", _("Alterar senha"))
+        dialog.set_response_appearance(
+            "change-password", Adw.ResponseAppearance.SUGGESTED
+        )
+        dialog.set_default_response("cancel")
+        dialog.set_close_response("cancel")
+        dialog.connect("response", self._on_exit_warning_response)
+        self._exit_warning_dialog = dialog
+        dialog.present(self._main_window)
+
+    def _on_exit_warning_response(
+        self, dialog: Adw.AlertDialog, response: str
+    ) -> None:
+        if self._exit_warning_dialog is dialog:
+            self._exit_warning_dialog = None
+
+        if response == "change-password":
+            if self._main_menu is not None and self._view_stack is not None:
+                self.selected_header_title = self._main_menu.password_title.get_label()
+                self._view_stack.set_visible_child_name("admin_password")
+            return
+
+        if response == "close-anyway" and self._main_window is not None:
+            self._allow_main_window_close = True
+            self._main_window.close()
 
     def _show_about(self, main_window: Adw.ApplicationWindow) -> None:
         if self.about_window is not None and self.about_window.get_visible():

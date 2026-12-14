@@ -13,7 +13,7 @@ Rules-Requires-Root: no
 
 Package: policorp-linux-welcome
 Architecture: any
-Depends: gir1.2-adw-1,
+Depends: gir1.2-adw-1 (>= 1.7),
          gir1.2-gtk-4.0,
          lsb-release,
          pciutils,

@@ -1,13 +1,22 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <interface domain="policorp-linux-welcome">
   <requires lib="gtk" version="4.0"/>
-  <requires lib="adw" version="1.0"/>
+  <requires lib="adw" version="1.7"/>
 
   <!-- Raiz da página Home via Gtk.Template -->
   <template class="MainMenuPage" parent="GtkBox">
     <property name="orientation">vertical</property>
     <property name="hexpand">True</property>
     <property name="halign">fill</property>
+
+    <child>
+      <object class="AdwBanner" id="password_warning">
+        <property name="title" translatable="yes">Considere alterar a senha do administrador.</property>
+        <property name="button-label" translatable="yes">Alterar senha</property>
+        <property name="button-style">suggested</property>
+        <property name="revealed">False</property>
+      </object>
+    </child>
 
     <child>
           <object class="GtkOverlay">

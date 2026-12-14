@@ -30,6 +30,24 @@ msgstr "Administrator Password"
 msgid "Para algumas tarefas o sistema solicita a senha de Administrador (root)"
 msgstr "For some tasks, the system requires the administrator (root) password."
 
+msgid "Considere alterar a senha do administrador."
+msgstr "Consider changing the administrator password."
+
+msgid "Lembrete de segurança"
+msgstr "Security reminder"
+
+msgid "Considere alterar a senha do administrador antes de fechar o aplicativo."
+msgstr "Consider changing the administrator password before closing the app."
+
+msgid "Cancelar"
+msgstr "Cancel"
+
+msgid "Fechar mesmo assim"
+msgstr "Close Anyway"
+
+msgid "Alterar senha"
+msgstr "Change Password"
+
 msgid "As senhas não correspondem."
 msgstr "The passwords do not match."
 
