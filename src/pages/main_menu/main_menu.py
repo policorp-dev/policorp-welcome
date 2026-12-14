@@ -173,6 +173,7 @@ class MainMenuPage(Gtk.Box):
         view_stack.add_titled(users_page, "users_management", _("Controle de Usuários"))
 
         introduction_page = SystemIntroductionPage()
+        self.video_link.connect("clicked", introduction_page.on_video_button_clicked)
         view_stack.add_titled(introduction_page, "system_introduction", _("Introdução ao Sistema"))
 
         specifications_page = SystemSpecificationsPage()
