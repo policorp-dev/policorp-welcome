@@ -17,11 +17,15 @@ import locale
 import os
 import re
 import shlex
-import subprocess
 import sys
-import threading
 from pathlib import Path
-from typing import Callable
+
+from oem import (
+    DEFAULT_OEM_PROFILE,
+    OEM_PROFILES,
+    company_name_for_profile,
+    normalize_oem_profile,
+)
 
 
 _LANGUAGE_LOCALES = {
@@ -72,7 +76,7 @@ def _set_message_locale(language: str | None) -> None:
             continue
 
 
-def _configure_language(argv: list[str]) -> list[str]:
+def _configure_arguments(argv: list[str]) -> tuple[list[str], str]:
     try:
         locale.setlocale(locale.LC_ALL, "")
     except locale.Error:
@@ -80,6 +84,13 @@ def _configure_language(argv: list[str]) -> list[str]:
 
     parser = argparse.ArgumentParser(add_help=False)
     parser.add_argument("--language", metavar="LOCALE")
+    parser.add_argument(
+        "--oem",
+        metavar="PROFILE",
+        type=normalize_oem_profile,
+        choices=OEM_PROFILES,
+        default=DEFAULT_OEM_PROFILE,
+    )
     options, remaining_args = parser.parse_known_args(argv[1:])
 
     language = (
@@ -96,10 +107,10 @@ def _configure_language(argv: list[str]) -> list[str]:
             os.environ["LANGUAGE"] = language
             _set_message_locale(language)
 
-    return [argv[0], *remaining_args]
+    return [argv[0], *remaining_args], options.oem
 
 
-sys.argv[:] = _configure_language(sys.argv)
+sys.argv[:], APP_OEM_PROFILE = _configure_arguments(sys.argv)
 
 from i18n import APP_DOMAIN, _
 
@@ -112,11 +123,6 @@ import ui_utils as ui
 
 
 _NOT_AVAILABLE = _("Não disponível")
-_DEFAULT_COMPANY_NAME = "Policorp Tecnologia Ltda"
-_COMPANY_NAMES = {
-    "vaio": "VAIO",
-    "positivo": "Positivo Tecnologia SA",
-}
 
 
 def _read_app_version(changelog_path: Path | None = None) -> str:
@@ -160,31 +166,6 @@ def _read_system_name(os_release_path: Path | None = None) -> str:
     return "Policorp Linux"
 
 
-def _company_name_for_profile(profile: str | None) -> str:
-    return _COMPANY_NAMES.get(profile or "", _DEFAULT_COMPANY_NAME)
-
-
-def _company_name_from_profile(profile_lookup: Callable[[], str | None]) -> str:
-    try:
-        profile = profile_lookup()
-    except Exception:
-        profile = None
-    return _company_name_for_profile(profile)
-
-
-def _legacy_oem_profile() -> str:
-    for profile, command in (
-        ("vaio", "dpkg -l | grep -q oem-vaio"),
-        ("positivo", "dpkg -l | grep -q oem-positivo"),
-    ):
-        try:
-            if subprocess.run(command, shell=True).returncode == 0:
-                return profile
-        except Exception:
-            pass
-    return "policorp"
-
-
 APP_NAME = "Policorp Linux Welcome"
 APP_VERSION = _read_app_version()
 SYSTEM_NAME = _read_system_name()
@@ -201,24 +182,14 @@ class SimpleAdwApp(Adw.Application):
         Adw.init()
         self.selected_header_title = ""
         self.about_window: Adw.AboutWindow | None = None
-        self._about_company_name: str | None = None
-        self._oem_profile: str | None = None
-        self._main_menu_profile_updater: Callable[[str], None] | None = None
-        self._about_company_lookup_started = False
+        self._oem_profile = APP_OEM_PROFILE
+        self._about_company_name = company_name_for_profile(self._oem_profile)
 
         try:
             ui.apply_material_icons_font()
         except Exception as e:
             # do not break startup on font load failure
             print(f"error applying material icons font at startup: {e}", file=sys.stderr)
-
-        self._start_about_company_lookup()
-
-    def _start_about_company_lookup(self) -> None:
-        if self._about_company_lookup_started:
-            return
-        self._about_company_lookup_started = True
-        threading.Thread(target=self._load_about_company, daemon=True).start()
 
     def do_activate(self) -> None:
         _set_message_locale(os.environ.get("LANGUAGE"))
@@ -280,10 +251,7 @@ class SimpleAdwApp(Adw.Application):
             self.quit()
             return
 
-        main_menu = MainMenuPage()
-        self._main_menu_profile_updater = main_menu.set_oem_profile
-        if self._oem_profile is not None:
-            self._main_menu_profile_updater(self._oem_profile)
+        main_menu = MainMenuPage(oem_profile=self._oem_profile)
         main_menu.register_pages(view_stack)
 
         def on_open_page(_page: object, target_page: str, card_title: str) -> None:
@@ -321,25 +289,6 @@ class SimpleAdwApp(Adw.Application):
         if self.about_window is about_window:
             self.about_window = None
         return False
-
-    def _load_about_company(self) -> None:
-        profile = _legacy_oem_profile()
-        company_name = _company_name_for_profile(profile)
-        GLib.idle_add(self._apply_about_company, company_name, profile)
-
-    def _apply_about_company(
-        self, company_name: str, profile: str | None = None
-    ) -> bool:
-        self._about_company_name = company_name
-        if profile is not None:
-            self._oem_profile = profile
-            if self._main_menu_profile_updater is not None:
-                self._main_menu_profile_updater(profile)
-        about_window = self.about_window
-        if about_window is not None and about_window.get_visible():
-            about_window.set_property("developer-name", company_name)
-        return GLib.SOURCE_REMOVE
-
 
 def main(argv: list[str] | None = None) -> int:
     app = SimpleAdwApp()

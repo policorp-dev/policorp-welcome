@@ -16,6 +16,7 @@ from pages.system_customization.system_customization import SystemCustomizationP
 from pages.system_introduction.system_introduction import SystemIntroductionPage
 from pages.system_specifications.system_specifications import SystemSpecificationsPage
 from pages.users_management.users_management import UsersManagementPage
+from oem import DEFAULT_OEM_PROFILE
 
 _UI_FILE = str(Path(__file__).with_name("main_menu.ui"))
 _PASSWORD_HELPER = Path("/usr/share/policorp-linux-welcome/scripts/update-config")
@@ -63,7 +64,9 @@ class MainMenuPage(Gtk.Box):
     system_introduction_title: Gtk.Label = Gtk.Template.Child()
     system_specifications_title: Gtk.Label = Gtk.Template.Child()
 
-    def __init__(self, **kwargs: Any) -> None:
+    def __init__(
+        self, oem_profile: str = DEFAULT_OEM_PROFILE, **kwargs: Any
+    ) -> None:
         super().__init__(**kwargs)
         self.init_template()
         self.access_link.set_label(_("Carregando…"))
@@ -79,6 +82,7 @@ class MainMenuPage(Gtk.Box):
         self.youtube_link.update_property(
             [Gtk.AccessibleProperty.LABEL], ["YouTube"]
         )
+        self.set_oem_profile(oem_profile)
         self.gst_password_window.connect("released", self.on_password_window_released)
         self.gst_codec_installer.connect("released", self.on_codec_installer_released)
         try:
@@ -131,6 +135,7 @@ class MainMenuPage(Gtk.Box):
             pass
 
     def set_oem_profile(self, profile: str) -> None:
+        self.oem_profile = profile
         access_url, linkedin_url, youtube_url = _LINKS_BY_PROFILE.get(
             profile, _LINKS_BY_PROFILE["policorp"]
         )
@@ -176,7 +181,7 @@ class MainMenuPage(Gtk.Box):
         self.video_link.connect("clicked", introduction_page.on_video_button_clicked)
         view_stack.add_titled(introduction_page, "system_introduction", _("Introdução ao Sistema"))
 
-        specifications_page = SystemSpecificationsPage()
+        specifications_page = SystemSpecificationsPage(oem_profile=self.oem_profile)
         view_stack.add_titled(specifications_page, "system_specifications", _("Informações do Sistema"))
 
     def on_password_window_released(self, *_args: object) -> None:

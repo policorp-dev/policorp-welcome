@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from i18n import _
+from oem import DEFAULT_OEM_PROFILE, company_name_for_profile
 
 import gi
 
@@ -139,33 +140,8 @@ def _graphics_name() -> str:
     return _NOT_AVAILABLE
 
 
-def _oem_profile() -> str:
-    output = _command_output(["dpkg", "-l"])
-    installed = set()
-    for line in output.splitlines():
-        fields = line.split()
-        if len(fields) > 1 and fields[0] == "ii":
-            installed.add(fields[1].lower())
-    if any("oem-vaio" in package for package in installed):
-        return "vaio"
-    if any("oem-positivo" in package for package in installed):
-        return "positivo"
-    return "policorp"
-
-
-def _company_name() -> str:
-    profile = _oem_profile()
-    if profile == "vaio":
-        return "VAIO"
-    if profile == "positivo":
-        return "Positivo Tecnologia SA"
-
-    vendor = _read_file("/sys/class/dmi/id/sys_vendor")
-    if "VAIO" in vendor.upper():
-        return "VAIO"
-    if "POSITIVO" in vendor.upper():
-        return "Positivo Tecnologia SA"
-    return vendor or "Policorp Tecnologia"
+def _company_name(profile: str) -> str:
+    return company_name_for_profile(profile)
 
 
 def _storage_values() -> dict[str, Any]:
@@ -259,12 +235,14 @@ def _storage_values() -> dict[str, Any]:
     }
 
 
-def collect_system_specifications() -> dict[str, Any]:
+def collect_system_specifications(
+    oem_profile: str = DEFAULT_OEM_PROFILE,
+) -> dict[str, Any]:
     cpu = _lscpu_values()
     values = {
         "distribution": _command_output(["lsb_release", "-ds"]).strip('"') or _NOT_AVAILABLE,
         "kernel": _command_output(["uname", "-r"]) or _NOT_AVAILABLE,
-        "company": _company_name(),
+        "company": _company_name(oem_profile),
         "cpu_model": cpu.get("model name") or _NOT_AVAILABLE,
         "cpu_cores": cpu.get("cpu(s)") or _NOT_AVAILABLE,
         "architecture": cpu.get("architecture") or _NOT_AVAILABLE,
@@ -338,9 +316,12 @@ class SystemSpecificationsPage(Gtk.Box):
     capacity_value: Adw.ActionRow = Gtk.Template.Child()
     allocated_row: Adw.ActionRow = Gtk.Template.Child()
 
-    def __init__(self, **kwargs: Any) -> None:
+    def __init__(
+        self, oem_profile: str = DEFAULT_OEM_PROFILE, **kwargs: Any
+    ) -> None:
         super().__init__(**kwargs)
         self.init_template()
+        self._oem_profile = oem_profile
 
         self._value_rows = {
             name: getattr(self, widget_id)
@@ -350,7 +331,7 @@ class SystemSpecificationsPage(Gtk.Box):
 
     def _load_values(self) -> None:
         try:
-            values = collect_system_specifications()
+            values = collect_system_specifications(self._oem_profile)
         except Exception:
             values = {key: _NOT_AVAILABLE for key in _VALUE_IDS}
             values["storage_statuses"] = None

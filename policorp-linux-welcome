@@ -34,6 +34,11 @@ def main() -> int:
         for argument in sys.argv[1:]
     ):
         sys.argv[1:1] = ["--language", _session_language()]
+    if not any(
+        argument == "--oem" or argument.startswith("--oem=")
+        for argument in sys.argv[1:]
+    ):
+        sys.argv[1:1] = ["--oem", "policorp"]
 
     src_dir = Path(__file__).resolve().parent / "src"
     sys.path.insert(0, str(src_dir))
