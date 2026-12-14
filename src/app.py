@@ -202,6 +202,8 @@ class SimpleAdwApp(Adw.Application):
         self.selected_header_title = ""
         self.about_window: Adw.AboutWindow | None = None
         self._about_company_name: str | None = None
+        self._oem_profile: str | None = None
+        self._main_menu_profile_updater: Callable[[str], None] | None = None
         self._about_company_lookup_started = False
 
         try:
@@ -279,6 +281,9 @@ class SimpleAdwApp(Adw.Application):
             return
 
         main_menu = MainMenuPage()
+        self._main_menu_profile_updater = main_menu.set_oem_profile
+        if self._oem_profile is not None:
+            self._main_menu_profile_updater(self._oem_profile)
         main_menu.register_pages(view_stack)
 
         def on_open_page(_page: object, target_page: str, card_title: str) -> None:
@@ -318,11 +323,18 @@ class SimpleAdwApp(Adw.Application):
         return False
 
     def _load_about_company(self) -> None:
-        company_name = _company_name_from_profile(_legacy_oem_profile)
-        GLib.idle_add(self._apply_about_company, company_name)
+        profile = _legacy_oem_profile()
+        company_name = _company_name_for_profile(profile)
+        GLib.idle_add(self._apply_about_company, company_name, profile)
 
-    def _apply_about_company(self, company_name: str) -> bool:
+    def _apply_about_company(
+        self, company_name: str, profile: str | None = None
+    ) -> bool:
         self._about_company_name = company_name
+        if profile is not None:
+            self._oem_profile = profile
+            if self._main_menu_profile_updater is not None:
+                self._main_menu_profile_updater(profile)
         about_window = self.about_window
         if about_window is not None and about_window.get_visible():
             about_window.set_property("developer-name", company_name)

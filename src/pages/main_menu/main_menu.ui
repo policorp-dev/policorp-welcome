@@ -361,16 +361,27 @@
           </style>
           <property name="orientation">horizontal</property>
           <child>
-            <object class="GtkLabel">
-              <style>
-                <class name="link"/>
-              </style>
-              <property name="label" translatable="yes">Acesse: https://www.policorp.com.br/faq</property>
-              <property name="cursor">
-                <object class="GdkCursor">
-                  <property name="name">pointer</property>
+            <object class="GtkBox">
+              <property name="orientation">horizontal</property>
+              <property name="spacing">4</property>
+              <child>
+                <object class="GtkLabel">
+                  <property name="label" translatable="yes">Acesse:</property>
+                  <style>
+                    <class name="footer-label"/>
+                  </style>
                 </object>
-              </property>
+              </child>
+              <child>
+                <object class="GtkLinkButton" id="access_link">
+                  <property name="uri">about:blank</property>
+                  <property name="label">https://www.policorp.com.br/faq</property>
+                  <property name="sensitive">False</property>
+                  <style>
+                    <class name="footer-link"/>
+                  </style>
+                </object>
+              </child>
             </object>
           </child>
           <child>
@@ -385,26 +396,26 @@
               <property name="orientation">horizontal</property>
               <property name="column-spacing">8</property>
               <child>
-                <object class="AdwAvatar" id="linkedin_avatar">
-                  <property name="size">32</property>
-                  <!-- A imagem será definida em runtime por main_menu.py -->
-                  <property name="cursor">
-                    <object class="GdkCursor">
-                      <property name="name">pointer</property>
-                    </object>
-                  </property>
-                </object>
-              </child>
-              <child>
-                <object class="AdwAvatar" id="youtube_avatar">
-                  <property name="size">32</property>
-                  <!-- A imagem será definida em runtime por main_menu.py -->
-                  <property name="cursor">
-                    <object class="GdkCursor">
-                      <property name="name">pointer</property>
-                    </object>
-                  </property>
-                </object>
+                  <object class="GtkLinkButton" id="linkedin_link">
+                    <property name="uri">about:blank</property>
+                    <property name="sensitive">False</property>
+                    <property name="child">
+                      <object class="AdwAvatar" id="linkedin_avatar">
+                        <property name="size">32</property>
+                      </object>
+                    </property>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkLinkButton" id="youtube_link">
+                    <property name="uri">about:blank</property>
+                    <property name="sensitive">False</property>
+                    <property name="child">
+                      <object class="AdwAvatar" id="youtube_avatar">
+                        <property name="size">32</property>
+                      </object>
+                    </property>
+                  </object>
               </child>
             </object>
           </child>

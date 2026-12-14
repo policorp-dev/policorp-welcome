@@ -19,6 +19,23 @@ from pages.users_management.users_management import UsersManagementPage
 
 _UI_FILE = str(Path(__file__).with_name("main_menu.ui"))
 _PASSWORD_HELPER = Path("/usr/share/policorp-linux-welcome/scripts/update-config")
+_LINKS_BY_PROFILE = {
+    "vaio": (
+        "https://www.br.vaio.com/",
+        "https://www.linkedin.com/company/vaio-corporation/",
+        "https://www.youtube.com/@VaioBrasil",
+    ),
+    "positivo": (
+        "https://loja.meupositivo.com.br/",
+        "https://www.linkedin.com/company/positivo-tecnologia/posts/?feedView=all",
+        "https://www.youtube.com/@maispositivotecnologia",
+    ),
+    "policorp": (
+        "https://www.policorp.com.br/faq",
+        "https://br.linkedin.com/company/policorp-tecnologia",
+        "https://www.youtube.com/@policorptecnologia",
+    ),
+}
 
 @Gtk.Template(filename=_UI_FILE)
 class MainMenuPage(Gtk.Box):
@@ -28,6 +45,9 @@ class MainMenuPage(Gtk.Box):
     }
 
     img_overlay: Gtk.Picture = Gtk.Template.Child()
+    access_link: Gtk.LinkButton = Gtk.Template.Child()
+    linkedin_link: Gtk.LinkButton = Gtk.Template.Child()
+    youtube_link: Gtk.LinkButton = Gtk.Template.Child()
     linkedin_avatar: Adw.Avatar = Gtk.Template.Child()
     youtube_avatar: Adw.Avatar = Gtk.Template.Child()
     password_title: Gtk.Label = Gtk.Template.Child()
@@ -46,6 +66,19 @@ class MainMenuPage(Gtk.Box):
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
         self.init_template()
+        self.access_link.set_label(_("Carregando…"))
+        self.access_link.set_sensitive(False)
+        self.linkedin_link.set_sensitive(False)
+        self.youtube_link.set_sensitive(False)
+        self.access_link.update_property(
+            [Gtk.AccessibleProperty.LABEL], [_('Acesse:')]
+        )
+        self.linkedin_link.update_property(
+            [Gtk.AccessibleProperty.LABEL], ["LinkedIn"]
+        )
+        self.youtube_link.update_property(
+            [Gtk.AccessibleProperty.LABEL], ["YouTube"]
+        )
         self.gst_password_window.connect("released", self.on_password_window_released)
         self.gst_codec_installer.connect("released", self.on_codec_installer_released)
         try:
@@ -96,6 +129,22 @@ class MainMenuPage(Gtk.Box):
         except Exception:
             # ignore if ids do not exist in .ui
             pass
+
+    def set_oem_profile(self, profile: str) -> None:
+        access_url, linkedin_url, youtube_url = _LINKS_BY_PROFILE.get(
+            profile, _LINKS_BY_PROFILE["policorp"]
+        )
+        self.access_link.set_uri(access_url)
+        self.access_link.set_label(access_url)
+        self.access_link.set_sensitive(True)
+        self.access_link.update_property(
+            [Gtk.AccessibleProperty.LABEL], [f"{_('Acesse:')} {access_url}"]
+        )
+
+        self.linkedin_link.set_uri(linkedin_url)
+        self.linkedin_link.set_sensitive(True)
+        self.youtube_link.set_uri(youtube_url)
+        self.youtube_link.set_sensitive(True)
 
     def card_titles(self) -> Dict[str, str]:
         mapping = {

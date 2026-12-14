@@ -93,6 +93,18 @@
   color: var(--light);
 }
 
+.footer-label,
+.footer-link,
+.footer-link:link,
+.footer-link:visited,
+.footer-link:disabled {
+  color: #ffffff;
+}
+
+.footer-link:disabled {
+  opacity: 1;
+}
+
 /* Selected card: use GNOME primary color variable */
 .card.selected {
   background-color: var(--primary);

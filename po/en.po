@@ -72,8 +72,8 @@ msgstr "Install Multimedia Codecs"
 msgid "Enviar Informações do Sistema"
 msgstr "Send system information"
 
-msgid "Acesse: https://www.policorp.com.br/faq"
-msgstr "Access: https://www.policorp.com.br/faq"
+msgid "Acesse:"
+msgstr "Access:"
 
 msgid "Um vídeo que mostrará a você como navegar pelo sistema, destacando suas funcionalidades e garantindo seu uso eficaz, produtivo e simples."
 msgstr "A video that shows you how to navigate the system, highlighting its features and helping you use it effectively, productively, and easily."
