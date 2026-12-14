@@ -6,6 +6,8 @@ import subprocess
 from pathlib import Path
 from typing import Any
 
+from i18n import _
+
 import gi
 
 gi.require_version("Gtk", "4.0")
@@ -47,25 +49,25 @@ def _video_command() -> list[str]:
         if os.path.isfile(video_path):
             browser = shutil.which("x-www-browser")
             if browser is None:
-                raise FileNotFoundError("O aplicativo x-www-browser não está disponível.")
+                raise FileNotFoundError(_("O aplicativo x-www-browser não está disponível."))
             return [browser, video_path]
 
-    raise FileNotFoundError("Nenhum arquivo de vídeo foi encontrado em /opt/.")
+    raise FileNotFoundError(_("Nenhum arquivo de vídeo foi encontrado em /opt/."))
 
 
 def _manual_command() -> list[str]:
     if os.path.isfile(_MANUAL_PATH):
         launcher = shutil.which("manual-launcher")
         if launcher is None:
-            raise FileNotFoundError("O aplicativo manual-launcher não está disponível.")
+            raise FileNotFoundError(_("O aplicativo manual-launcher não está disponível."))
         return [launcher]
 
     if not os.path.isfile(_FALLBACK_MANUAL_PATH):
-        raise FileNotFoundError("O arquivo PDF do manual não foi encontrado.")
+        raise FileNotFoundError(_("O arquivo PDF do manual não foi encontrado."))
 
     opener = shutil.which("xdg-open")
     if opener is None:
-        raise FileNotFoundError("O aplicativo xdg-open não está disponível.")
+        raise FileNotFoundError(_("O aplicativo xdg-open não está disponível."))
     return [opener, _FALLBACK_MANUAL_PATH]
 
 
@@ -102,10 +104,10 @@ class SystemIntroductionPage(Gtk.Box):
                 picture.set_file(Gio.File.new_for_path(str(image_path)))
 
     def on_video_button_clicked(self, *_args: object) -> None:
-        self._run_action(_open_video, "Não foi possível abrir o vídeo.")
+        self._run_action(_open_video, _("Não foi possível abrir o vídeo."))
 
     def on_pdf_button_clicked(self, *_args: object) -> None:
-        self._run_action(_open_manual, "Não foi possível abrir o manual.")
+        self._run_action(_open_manual, _("Não foi possível abrir o manual."))
 
     def _run_action(self, action: Any, heading: str) -> None:
         try:
@@ -114,7 +116,7 @@ class SystemIntroductionPage(Gtk.Box):
             root = self.get_root()
             parent = root if isinstance(root, Gtk.Window) else None
             dialog = Adw.MessageDialog.new(parent, heading, str(error))
-            dialog.add_response("close", "Fechar")
+            dialog.add_response("close", _("Fechar"))
             dialog.set_default_response("close")
             dialog.set_close_response("close")
             dialog.present()

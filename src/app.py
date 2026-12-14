@@ -11,7 +11,10 @@ run:
 
 from __future__ import annotations
 
+import argparse
 import gzip
+import locale
+import os
 import re
 import shlex
 import subprocess
@@ -19,6 +22,86 @@ import sys
 import threading
 from pathlib import Path
 from typing import Callable
+
+
+_LANGUAGE_LOCALES = {
+    "en": "en_US",
+    "pt": "pt_BR",
+}
+
+
+def _is_c_locale(locale_name: str) -> bool:
+    language = locale_name.split(".", 1)[0].split("@", 1)[0]
+    return language.upper() in {"C", "POSIX"}
+
+
+def _set_message_locale(language: str | None) -> None:
+    if not language:
+        return
+
+    try:
+        current_locale = locale.setlocale(locale.LC_MESSAGES)
+    except locale.Error:
+        current_locale = "C"
+
+    if not _is_c_locale(current_locale):
+        return
+
+    first_language = language.split(":", 1)[0]
+    base, separator, modifier = first_language.partition("@")
+    candidates = [first_language]
+    if "." not in base:
+        candidates.extend((
+            f"{base}.UTF-8{separator}{modifier}",
+            f"{base}.utf8{separator}{modifier}",
+        ))
+
+    fallback_locale = _LANGUAGE_LOCALES.get(base.split("_", 1)[0].lower())
+    if fallback_locale and "_" not in base:
+        candidates.extend((
+            f"{fallback_locale}.UTF-8{separator}{modifier}",
+            f"{fallback_locale}.utf8{separator}{modifier}",
+            f"{fallback_locale}{separator}{modifier}",
+        ))
+
+    for candidate in candidates:
+        try:
+            locale.setlocale(locale.LC_MESSAGES, candidate)
+            break
+        except locale.Error:
+            continue
+
+
+def _configure_language(argv: list[str]) -> list[str]:
+    try:
+        locale.setlocale(locale.LC_ALL, "")
+    except locale.Error:
+        pass
+
+    parser = argparse.ArgumentParser(add_help=False)
+    parser.add_argument("--language", metavar="LOCALE")
+    options, remaining_args = parser.parse_known_args(argv[1:])
+
+    language = (
+        options.language
+        if options.language is not None
+        else os.environ.get("LANGUAGE")
+    )
+    if language is not None:
+        language = language.strip()
+        if not language:
+            if options.language is not None:
+                parser.error("--language requires a non-empty locale")
+        else:
+            os.environ["LANGUAGE"] = language
+            _set_message_locale(language)
+
+    return [argv[0], *remaining_args]
+
+
+sys.argv[:] = _configure_language(sys.argv)
+
+from i18n import APP_DOMAIN, _
 
 import gi
 
@@ -28,7 +111,7 @@ from gi.repository import Adw, Gtk, Gio, GLib
 import ui_utils as ui
 
 
-_NOT_AVAILABLE = "Não disponível"
+_NOT_AVAILABLE = _("Não disponível")
 _DEFAULT_COMPANY_NAME = "Policorp Tecnologia Ltda"
 _COMPANY_NAMES = {
     "vaio": "VAIO",
@@ -136,6 +219,8 @@ class SimpleAdwApp(Adw.Application):
         threading.Thread(target=self._load_about_company, daemon=True).start()
 
     def do_activate(self) -> None:
+        _set_message_locale(os.environ.get("LANGUAGE"))
+
         existing = self.props.active_window
         if existing is not None:
             existing.present()
@@ -149,6 +234,7 @@ class SimpleAdwApp(Adw.Application):
         # locate the main window ui next to this file
         ui_path = Path(__file__).with_name("main_window.ui")
         builder = Gtk.Builder()
+        builder.set_translation_domain(APP_DOMAIN)
         try:
             builder.add_from_file(str(ui_path))
         except GLib.Error as e:
@@ -164,7 +250,7 @@ class SimpleAdwApp(Adw.Application):
         back_button = builder.get_object("back_button")
         about_button = builder.get_object("about_button")
         header_title_label = builder.get_object("header_title_label")
-        about_button.update_property([Gtk.AccessibleProperty.LABEL], ["Sobre"])
+        about_button.update_property([Gtk.AccessibleProperty.LABEL], [_('Sobre')])
 
         # small helper to update back button visibility
         def update_back_visibility() -> None:
@@ -215,10 +301,10 @@ class SimpleAdwApp(Adw.Application):
             application=self,
             transient_for=main_window,
             modal=True,
-            title="Sobre",
+            title=_("Sobre"),
             application_name=APP_NAME,
             version=APP_VERSION,
-            developer_name=self._about_company_name or "Carregando…",
+            developer_name=self._about_company_name or _("Carregando…"),
             comments=SYSTEM_NAME,
             application_icon=APP_ICON,
         )

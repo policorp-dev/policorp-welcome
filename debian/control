@@ -4,6 +4,7 @@ Priority: optional
 Maintainer: Jorge Neto <jorge.neto@policorp.com.br>
 Build-Depends:
     debhelper (>= 11),
+    gettext,
     gcc
 Standards-Version: 4.5.1
 Homepage: https://www.policorp.com.br

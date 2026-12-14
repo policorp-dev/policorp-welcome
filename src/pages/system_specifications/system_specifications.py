@@ -7,6 +7,8 @@ import threading
 from pathlib import Path
 from typing import Any
 
+from i18n import _
+
 import gi
 
 gi.require_version("Gtk", "4.0")
@@ -15,7 +17,7 @@ from gi.repository import Adw, GLib, Gtk
 
 
 _UI_FILE = str(Path(__file__).with_name("system_specifications.ui"))
-_NOT_AVAILABLE = "Não disponível"
+_NOT_AVAILABLE = _("Não disponível")
 _VALUE_IDS = {
     "distribution": "distro_value",
     "kernel": "kernel_value",
@@ -33,9 +35,9 @@ _VALUE_IDS = {
 _STORAGE_SEGMENTS = (
     # Keep these colors in sync with the legacy storage bar in data/scss/_geting-started.scss.
     # Used: #87A556, Free: #C2D3A6, Other: #484848.
-    ("used", "Usado", (135 / 255, 165 / 255, 86 / 255)),
-    ("free", "Livre", (194 / 255, 211 / 255, 166 / 255)),
-    ("other", "Outros", (72 / 255, 72 / 255, 72 / 255)),
+    ("used", _("Usado"), (135 / 255, 165 / 255, 86 / 255)),
+    ("free", _("Livre"), (194 / 255, 211 / 255, 166 / 255)),
+    ("other", _("Outros"), (72 / 255, 72 / 255, 72 / 255)),
 )
 
 

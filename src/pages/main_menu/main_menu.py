@@ -5,6 +5,8 @@ import subprocess
 from pathlib import Path
 from typing import Dict, Any
 
+from i18n import _
+
 import gi
 
 gi.require_version("Gtk", "4.0")
@@ -109,23 +111,23 @@ class MainMenuPage(Gtk.Box):
         return titles
 
     def register_pages(self, view_stack: Adw.ViewStack) -> None:
-        page = view_stack.add_titled(self, "main_menu", "Principal")
+        page = view_stack.add_titled(self, "main_menu", _("Principal"))
         page.set_icon_name("go-home-symbolic")
 
         admin_page = AdminPasswordPage()
-        view_stack.add_titled(admin_page, "admin_password", "Administrador")
+        view_stack.add_titled(admin_page, "admin_password", _("Administrador"))
 
         sys_page = SystemCustomizationPage()
-        view_stack.add_titled(sys_page, "system_customization", "Customização do Sistema")
+        view_stack.add_titled(sys_page, "system_customization", _("Customização do Sistema"))
 
         users_page = UsersManagementPage()
-        view_stack.add_titled(users_page, "users_management", "Controle de Usuários")
+        view_stack.add_titled(users_page, "users_management", _("Controle de Usuários"))
 
         introduction_page = SystemIntroductionPage()
-        view_stack.add_titled(introduction_page, "system_introduction", "Introdução ao Sistema")
+        view_stack.add_titled(introduction_page, "system_introduction", _("Introdução ao Sistema"))
 
         specifications_page = SystemSpecificationsPage()
-        view_stack.add_titled(specifications_page, "system_specifications", "Informações do Sistema")
+        view_stack.add_titled(specifications_page, "system_specifications", _("Informações do Sistema"))
 
     def on_password_window_released(self, *_args: object) -> None:
         title = (self.password_title.get_label() or "").strip()
@@ -144,7 +146,7 @@ class MainMenuPage(Gtk.Box):
         installer = Path("/usr/share/policorp-codecs/codec-multimedia")
         if not installer.is_file():
             self._show_codec_installer_error(
-                "O instalador de codecs multimídia não está disponível neste sistema."
+                _("O instalador de codecs multimídia não está disponível neste sistema.")
             )
             return
 
@@ -152,16 +154,18 @@ class MainMenuPage(Gtk.Box):
             subprocess.Popen([str(installer)], start_new_session=True)
         except OSError as error:
             self._show_codec_installer_error(
-                f"Não foi possível iniciar o instalador de codecs multimídia: {error}"
+                _("Não foi possível iniciar o instalador de codecs multimídia: {error}").format(
+                    error=error
+                )
             )
 
     def _show_codec_installer_error(self, message: str) -> None:
         root = self.get_root()
         parent = root if isinstance(root, Gtk.Window) else None
         dialog = Adw.MessageDialog.new(
-            parent, "Instalar Codecs Multimídia", message
+            parent, _("Instalar Codecs Multimídia"), message
         )
-        dialog.add_response("close", "Fechar")
+        dialog.add_response("close", _("Fechar"))
         dialog.set_default_response("close")
         dialog.set_close_response("close")
         dialog.present()

@@ -1,15 +1,39 @@
 #!/usr/bin/python3
 
 import locale
+import os
 import sys
 from pathlib import Path
 
 
-def main() -> int:
+def _is_c_locale(locale_name: str) -> bool:
+    language = locale_name.split(".", 1)[0].split("@", 1)[0]
+    return language.upper() in {"C", "POSIX"}
+
+
+def _session_language() -> str:
     try:
         locale.setlocale(locale.LC_ALL, "")
     except locale.Error:
         pass
+
+    try:
+        message_locale = locale.setlocale(locale.LC_MESSAGES)
+    except locale.Error:
+        message_locale = "C"
+
+    language_preference = os.environ.get("LANGUAGE")
+    if language_preference and not _is_c_locale(message_locale):
+        return language_preference
+    return message_locale
+
+
+def main() -> int:
+    if not any(
+        argument == "--language" or argument.startswith("--language=")
+        for argument in sys.argv[1:]
+    ):
+        sys.argv[1:1] = ["--language", _session_language()]
 
     src_dir = Path(__file__).resolve().parent / "src"
     sys.path.insert(0, str(src_dir))

@@ -20,3 +20,4 @@ src/pages/users_management/*.ui /usr/share/policorp-linux-welcome/src/pages/user
 policies/* /usr/share/polkit-1/actions/
 autostart/* /etc/xdg/autostart/
 desktop/* /usr/share/applications/
+locale/en/LC_MESSAGES/policorp-linux-welcome.mo /usr/share/locale/en/LC_MESSAGES/

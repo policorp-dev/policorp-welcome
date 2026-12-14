@@ -22,6 +22,8 @@ COMPILED_NAME = update-config
 
 override_dh_auto_build:
 	dh_auto_build
+	mkdir -p locale/en/LC_MESSAGES
+	msgfmt --check --check-format -o locale/en/LC_MESSAGES/policorp-linux-welcome.mo po/en.po
 	# Compilar o script usando 
 	gcc -o $(SCRIPT_DIR)/$(COMPILED_NAME) $(SCRIPT_DIR)/$(SCRIPT_NAME)
 

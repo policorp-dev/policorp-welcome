@@ -58,7 +58,25 @@ cd policorp-welcome
 ./policorp-linux-welcome
 ```
 
-O inicializador configura o locale a partir do ambiente da sessão antes de importar a aplicação. Para testar com outro idioma, defina `LANG` ao iniciar, por exemplo `LANG=pt_BR.UTF-8 ./policorp-linux-welcome`; `LC_ALL` e `LC_MESSAGES` mantêm a precedência padrão do sistema, e `LANGUAGE` continua disponível para gettext. A seleção do locale não cria traduções: os catálogos gettext ainda precisam ser implementados para que os textos sejam traduzidos.
+O aplicativo usa GNU gettext para traduzir a interface. O português é o texto original e o catálogo inglês fica em `po/en.po`; mensagens sem tradução continuam aparecendo em português. Para testar o inglês, defina `LANGUAGE=en` ou use `--language en`:
+
+Exemplos de inicialização em inglês, incluindo a execução direta de `src/app.py`:
+
+```
+LANGUAGE=en ./policorp-linux-welcome
+./policorp-linux-welcome --language en
+python3 src/app.py --language en
+```
+
+O inicializador transmite automaticamente o locale ativo da sessão como `--language` quando a opção não é fornecida; um `--language` explícito prevalece. O argumento é tratado antes da inicialização do GTK, e tanto GTK quanto Python usam o mesmo domínio e catálogo gettext.
+
+Após editar `po/en.po`, regenere o catálogo usado ao executar o checkout:
+
+```
+msgfmt --check --check-format -o locale/en/LC_MESSAGES/policorp-linux-welcome.mo po/en.po
+```
+
+A construção do pacote Debian compila e instala esse catálogo automaticamente.
 
 # Criação do pacote
 
@@ -66,7 +84,7 @@ O inicializador configura o locale a partir do ambiente da sessão antes de impo
 
 ```
 sudo apt update
-sudo apt install build-essential debhelper devscripts
+sudo apt install build-essential debhelper devscripts gettext
 ```
 
 - 2. Crie o pacote .deb

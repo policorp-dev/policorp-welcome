@@ -5,6 +5,8 @@ from pathlib import Path
 import pwd
 import subprocess
 
+from i18n import _
+
 import gi
 
 gi.require_version("Gtk", "4.0")
@@ -57,7 +59,7 @@ class AdminPasswordPage(Gtk.Box):
             and confirmation
             and password != confirmation
         ):
-            self._show_status("As senhas não correspondem.", error=True)
+            self._show_status(_("As senhas não correspondem."), error=True)
         else:
             self.status_label.set_visible(False)
 
@@ -66,7 +68,7 @@ class AdminPasswordPage(Gtk.Box):
         if not self._passwords_match():
             confirmation = self.entry_confirm.get_text()
             if password and confirmation and password != confirmation:
-                self._show_status("As senhas não correspondem.", error=True)
+                self._show_status(_("As senhas não correspondem."), error=True)
             else:
                 self.status_label.set_visible(False)
             return

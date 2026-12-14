@@ -4,6 +4,8 @@ from pathlib import Path
 import subprocess
 from typing import Any
 
+from i18n import _
+
 import gi
 
 gi.require_version("Gtk", "4.0")
@@ -86,12 +88,12 @@ class SystemCustomizationPage(Gtk.Box):
 
     def _on_btn_background_clicked(self, *_args) -> None:
         self._open_control_center_panel(
-            "background", "Não foi possível abrir as configurações de aparência."
+            "background", _("Não foi possível abrir as configurações de aparência.")
         )
 
     def _on_btn_display_clicked(self, *_args) -> None:
         self._open_control_center_panel(
-            "display", "Não foi possível abrir as configurações de tela."
+            "display", _("Não foi possível abrir as configurações de tela.")
         )
 
     def _open_control_center_panel(self, panel: str, heading: str) -> None:
@@ -103,7 +105,7 @@ class SystemCustomizationPage(Gtk.Box):
             root = self.get_root()
             parent = root if isinstance(root, Gtk.Window) else None
             dialog = Adw.MessageDialog.new(parent, heading, str(error))
-            dialog.add_response("close", "Fechar")
+            dialog.add_response("close", _("Fechar"))
             dialog.set_default_response("close")
             dialog.set_close_response("close")
             dialog.present()
@@ -120,7 +122,7 @@ class SystemCustomizationPage(Gtk.Box):
         try:
             if not self._theme_settings.set_string("color-scheme", color_scheme):
                 self._show_theme_setting_error(
-                    "Não foi possível salvar a preferência de tema do sistema."
+                    _("Não foi possível salvar a preferência de tema do sistema.")
                 )
                 self._selected_mode = self._mode_from_system_setting(
                     self._theme_settings.get_string("color-scheme")
@@ -129,7 +131,7 @@ class SystemCustomizationPage(Gtk.Box):
                 return
         except GLib.Error:
             self._show_theme_setting_error(
-                "Não foi possível salvar a preferência de tema do sistema."
+                _("Não foi possível salvar a preferência de tema do sistema.")
             )
             self._selected_mode = self._mode_from_system_setting(
                 self._theme_settings.get_string("color-scheme")
@@ -189,11 +191,11 @@ class SystemCustomizationPage(Gtk.Box):
 
         if not available:
             self._show_theme_setting_error(
-                "A preferência de tema do sistema não está disponível nesta sessão."
+                _("A preferência de tema do sistema não está disponível nesta sessão.")
             )
         elif not writable:
             self._show_theme_setting_error(
-                "A alteração do tema do sistema está bloqueada para este usuário."
+                _("A alteração do tema do sistema está bloqueada para este usuário.")
             )
         else:
             self.theme_status_label.set_visible(False)

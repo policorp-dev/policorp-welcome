@@ -1,0 +1,236 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: policorp-linux-welcome\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: Policorp translators\n"
+"Language-Team: English\n"
+"POT-Creation-Date: 2026-12-14 00:00+0000\n"
+"PO-Revision-Date: 2026-12-14 00:00+0000\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Voltar"
+msgstr "Back"
+
+msgid "Sobre"
+msgstr "About"
+
+msgid "Principal"
+msgstr "Main"
+
+msgid "Administrador"
+msgstr "Administrator"
+
+msgid "Senha do Administrador"
+msgstr "Administrator Password"
+
+msgid "Para algumas tarefas o sistema solicita a senha de Administrador (root)"
+msgstr "For some tasks, the system requires the administrator (root) password."
+
+msgid "As senhas não correspondem."
+msgstr "The passwords do not match."
+
+msgid "Usar a mesma senha para o meu usuário"
+msgstr "Use the same password for my user."
+
+msgid "Redefinir"
+msgstr "Reset"
+
+msgid "Senha"
+msgstr "Password"
+
+msgid "Confirmar Senha"
+msgstr "Confirm Password"
+
+msgid "Seja bem-vindo(a) ao"
+msgstr "Welcome to"
+
+msgid "Sistema Linux"
+msgstr "Linux System"
+
+msgid "Faça um tour pelo sistema!"
+msgstr "Take a tour of the system!"
+
+msgid "Customização do Sistema"
+msgstr "System customization"
+
+msgid "Controle de Usuários"
+msgstr "User Control"
+
+msgid "Introdução ao Sistema"
+msgstr "System Introduction"
+
+msgid "Informações do Sistema"
+msgstr "System Information"
+
+msgid "Instalar Codecs Multimídia"
+msgstr "Install Multimedia Codecs"
+
+msgid "Enviar Informações do Sistema"
+msgstr "Send system information"
+
+msgid "Acesse: https://www.policorp.com.br/faq"
+msgstr "Access: https://www.policorp.com.br/faq"
+
+msgid "Um vídeo que mostrará a você como navegar pelo sistema, destacando suas funcionalidades e garantindo seu uso eficaz, produtivo e simples."
+msgstr "A video that shows you how to navigate the system, highlighting its features and helping you use it effectively, productively, and easily."
+
+msgid "Tour pelo Sistema"
+msgstr "System Tour"
+
+msgid "Assistir ao vídeo"
+msgstr "Watch the video"
+
+msgid "Um PDF indispensável para ajudar você a aproveitar todas as funcionalidades do sistema operacional de forma simples e prática."
+msgstr "An essential PDF to help you make the most of all the operating system’s features in a simple and practical way."
+
+msgid "Manual do Usuário"
+msgstr "User Manual"
+
+msgid "Abrir manual em PDF"
+msgstr "Open PDF manual"
+
+msgid "Processador"
+msgstr "CPU"
+
+msgid "Modelo"
+msgstr "Model"
+
+msgid "Carregando…"
+msgstr "Loading…"
+
+msgid "Núcleos"
+msgstr "Cores"
+
+msgid "Arquitetura"
+msgstr "Architecture"
+
+msgid "Componentes"
+msgstr "Components"
+
+msgid "Placa-mãe"
+msgstr "Motherboard"
+
+msgid "Memória RAM"
+msgstr "RAM"
+
+msgid "Gráficos"
+msgstr "Graphics"
+
+msgid "Sistema"
+msgstr "System"
+
+msgid "Distribuição"
+msgstr "Distribution"
+
+msgid "Kernel"
+msgstr "Kernel"
+
+msgid "Empresa"
+msgstr "Company"
+
+msgid "Armazenamento"
+msgstr "Storage"
+
+msgid "Dispositivo raiz"
+msgstr "Root device"
+
+msgid "Sistema de arquivos"
+msgstr "File system"
+
+msgid "Capacidade"
+msgstr "Capacity"
+
+msgid "Espaço Alocado"
+msgstr "Allocated Space"
+
+msgid "Não disponível"
+msgstr "Not available"
+
+msgid "Usado"
+msgstr "Used"
+
+msgid "Livre"
+msgstr "Free"
+
+msgid "Outros"
+msgstr "Other"
+
+msgid "Modo Claro"
+msgstr "Light Mode"
+
+msgid "Configuração de Aparência"
+msgstr "Appearance Settings"
+
+msgid "O Policorp Linux oferece opções para definir e personalizar temas e diversas outras configurações visuais disponíveis."
+msgstr "Policorp Linux offers options to define and customize themes and several other available visual configurations."
+
+msgid "Modo Escuro"
+msgstr "Dark Mode"
+
+msgid "Configuração de Tela"
+msgstr "Screen Configuration"
+
+msgid "O Policorp Linux oferece opções para ajustar e personalizar a configuração da tela e outras configurações visuais."
+msgstr "Policorp Linux offers options to adjust and customize the screen configuration and other visual settings."
+
+msgid "Abrir Tela"
+msgstr "Open Display Settings"
+
+msgid "Não foi possível abrir as configurações de aparência."
+msgstr "Could not open appearance settings."
+
+msgid "Não foi possível abrir as configurações de tela."
+msgstr "Could not open display settings."
+
+msgid "Fechar"
+msgstr "Close"
+
+msgid "Não foi possível salvar a preferência de tema do sistema."
+msgstr "Could not save the system theme preference."
+
+msgid "A preferência de tema do sistema não está disponível nesta sessão."
+msgstr "The system theme preference is not available in this session."
+
+msgid "A alteração do tema do sistema está bloqueada para este usuário."
+msgstr "Changing the system theme is blocked for this user."
+
+msgid "Não foi possível abrir o vídeo."
+msgstr "Could not open the video."
+
+msgid "Não foi possível abrir o manual."
+msgstr "Could not open the manual."
+
+msgid "O aplicativo x-www-browser não está disponível."
+msgstr "The x-www-browser application is not available."
+
+msgid "Nenhum arquivo de vídeo foi encontrado em /opt/."
+msgstr "No video file was found in /opt/."
+
+msgid "O aplicativo manual-launcher não está disponível."
+msgstr "The manual-launcher application is not available."
+
+msgid "O arquivo PDF do manual não foi encontrado."
+msgstr "The manual PDF file was not found."
+
+msgid "O aplicativo xdg-open não está disponível."
+msgstr "The xdg-open application is not available."
+
+msgid "O instalador de codecs multimídia não está disponível neste sistema."
+msgstr "The multimedia codec installer is not available on this system."
+
+#, python-brace-format
+msgid "Não foi possível iniciar o instalador de codecs multimídia: {error}"
+msgstr "Could not start the multimedia codec installer: {error}"
+
+msgid "Compartilha seu computador com outras pessoas?"
+msgstr "Do you share your computer with others?"
+
+msgid "Configure uma conta de usuário separada para cada usuário para proteger a privacidade individual de cada usuário que compartilha o mesmo computador"
+msgstr "Set up a user account for each user to protect the individual privacy of each user sharing the same computer."
+
+msgid "Configurar Usuários"
+msgstr "Configure Users"
