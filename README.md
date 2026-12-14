@@ -70,7 +70,7 @@ python3 src/app.py --language en
 
 O inicializador transmite automaticamente o locale ativo da sessão como `--language` quando a opção não é fornecida; um `--language` explícito prevalece. O argumento é tratado antes da inicialização do GTK, e tanto GTK quanto Python usam o mesmo domínio e catálogo gettext.
 
-O perfil OEM é informado ao inicializador com `--oem vaio`, `--oem positivo` ou `--oem policorp` (também aceita letras maiúsculas). Se `--oem` não for fornecido, o inicializador usa `policorp`; a execução direta de `src/app.py` segue o mesmo padrão. O perfil selecionado é compartilhado pelo Sobre, pelos links da página principal e pelas especificações do sistema.
+O perfil OEM é informado ao inicializador com `--oem vaio`, `--oem positivo` ou `--oem policorp` (também aceita letras maiúsculas). Se `--oem` não for fornecido, o inicializador usa `policorp`; a execução direta de `src/app.py` segue o mesmo padrão. O perfil selecionado é compartilhado pelo Sobre, pelos links da página principal, pelas especificações do sistema e pelos avisos de senha. Nos perfis VAIO e Positivo, o cartão de codecs é substituído pelo acesso ao Sistema de Recuperação; o botão da página inicia o `burnrecover.desktop` ou, se não existir, o comando `burnrecover`. A ferramenta Burnrecover é externa e precisa estar instalada no sistema.
 
 Após editar `po/en.po`, regenere o catálogo usado ao executar o checkout:
 

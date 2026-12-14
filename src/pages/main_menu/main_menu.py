@@ -14,6 +14,7 @@ from gi.repository import Gtk, Gdk, Gio, Adw, GObject
 from pages.admin_password.admin_password import AdminPasswordPage
 from pages.system_customization.system_customization import SystemCustomizationPage
 from pages.system_introduction.system_introduction import SystemIntroductionPage
+from pages.system_recovery.system_recovery import SystemRecoveryPage
 from pages.system_specifications.system_specifications import SystemSpecificationsPage
 from pages.users_management.users_management import UsersManagementPage
 from oem import DEFAULT_OEM_PROFILE
@@ -56,9 +57,11 @@ class MainMenuPage(Gtk.Box):
     gst_password_window: Gtk.GestureClick = Gtk.Template.Child()
     gst_system_customization: Gtk.GestureClick = Gtk.Template.Child()
     gst_users_management: Gtk.GestureClick = Gtk.Template.Child()
-    gst_codec_installer: Gtk.GestureClick = Gtk.Template.Child()
     gst_system_introduction: Gtk.GestureClick = Gtk.Template.Child()
     gst_system_specifications: Gtk.GestureClick = Gtk.Template.Child()
+    conditional_option_button: Gtk.Button = Gtk.Template.Child()
+    conditional_option_icon: Gtk.Label = Gtk.Template.Child()
+    conditional_option_title: Gtk.Label = Gtk.Template.Child()
     video_link: Gtk.Button = Gtk.Template.Child()
     system_customization_title: Gtk.Label = Gtk.Template.Child()
     users_management_title: Gtk.Label = Gtk.Template.Child()
@@ -89,7 +92,9 @@ class MainMenuPage(Gtk.Box):
             "button-clicked", self.on_password_window_released
         )
         self.gst_password_window.connect("released", self.on_password_window_released)
-        self.gst_codec_installer.connect("released", self.on_codec_installer_released)
+        self.conditional_option_button.connect(
+            "clicked", self.on_conditional_option_clicked
+        )
         try:
             self.gst_system_customization.connect("released", self.on_system_customization_released)
         except Exception:
@@ -141,6 +146,20 @@ class MainMenuPage(Gtk.Box):
 
     def set_oem_profile(self, profile: str) -> None:
         self.oem_profile = profile
+        if profile == DEFAULT_OEM_PROFILE:
+            option_title = _("Instalar Codecs Multimídia")
+            option_icon = "perm_media"
+            option_accessible_label = option_title
+        else:
+            option_title = _("Sistema de Recuperação")
+            option_icon = "settings_backup_restore"
+            option_accessible_label = option_title
+        self.conditional_option_title.set_label(option_title)
+        self.conditional_option_icon.set_label(option_icon)
+        self.conditional_option_button.update_property(
+            [Gtk.AccessibleProperty.LABEL], [option_accessible_label]
+        )
+
         access_url, linkedin_url, youtube_url = _LINKS_BY_PROFILE.get(
             profile, _LINKS_BY_PROFILE["policorp"]
         )
@@ -166,6 +185,7 @@ class MainMenuPage(Gtk.Box):
             , "gst_users_management": self.users_management_title
             , "gst_system_introduction": self.system_introduction_title
             , "gst_system_specifications": self.system_specifications_title
+            , "conditional_option_button": self.conditional_option_title
         }
         titles: Dict[str, str] = {}
         for key, label in mapping.items():
@@ -188,6 +208,12 @@ class MainMenuPage(Gtk.Box):
         introduction_page = SystemIntroductionPage()
         self.video_link.connect("clicked", introduction_page.on_video_button_clicked)
         view_stack.add_titled(introduction_page, "system_introduction", _("Introdução ao Sistema"))
+
+        if self.oem_profile != DEFAULT_OEM_PROFILE:
+            recovery_page = SystemRecoveryPage()
+            view_stack.add_titled(
+                recovery_page, "system_recovery", _("Sistema de Recuperação")
+            )
 
         specifications_page = SystemSpecificationsPage(oem_profile=self.oem_profile)
         view_stack.add_titled(specifications_page, "system_specifications", _("Informações do Sistema"))
@@ -221,6 +247,13 @@ class MainMenuPage(Gtk.Box):
                     error=error
                 )
             )
+
+    def on_conditional_option_clicked(self, *_args: object) -> None:
+        if self.oem_profile != DEFAULT_OEM_PROFILE:
+            title = (self.conditional_option_title.get_label() or "").strip()
+            self.emit("open-page", "system_recovery", title)
+            return
+        self.on_codec_installer_released()
 
     def _show_codec_installer_error(self, message: str) -> None:
         root = self.get_root()

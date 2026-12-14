@@ -17,9 +17,7 @@ import locale
 import os
 import re
 import shlex
-import subprocess
 import sys
-import threading
 from pathlib import Path
 
 from oem import (
@@ -168,36 +166,6 @@ def _read_system_name(os_release_path: Path | None = None) -> str:
     return "Policorp Linux"
 
 
-def _has_installed_oem_package() -> bool:
-    try:
-        result = subprocess.run(
-            [
-                "dpkg-query",
-                "-W",
-                "-f=${db:Status-Abbrev} ${binary:Package}\\n",
-            ],
-            capture_output=True,
-            check=False,
-            text=True,
-            timeout=15,
-        )
-    except (OSError, subprocess.SubprocessError):
-        return False
-
-    if result.returncode != 0:
-        return False
-
-    for line in result.stdout.splitlines():
-        fields = line.split(maxsplit=1)
-        if (
-            len(fields) == 2
-            and fields[0].startswith("ii")
-            and "oem" in fields[1]
-        ):
-            return True
-    return False
-
-
 APP_NAME = "Policorp Linux Welcome"
 APP_VERSION = _read_app_version()
 SYSTEM_NAME = _read_system_name()
@@ -216,9 +184,6 @@ class SimpleAdwApp(Adw.Application):
         self.about_window: Adw.AboutWindow | None = None
         self._oem_profile = APP_OEM_PROFILE
         self._about_company_name = company_name_for_profile(self._oem_profile)
-        self._oem_check_complete = False
-        self._has_oem_package = False
-        self._close_requested = False
         self._allow_main_window_close = False
         self._main_window: Adw.ApplicationWindow | None = None
         self._view_stack: Adw.ViewStack | None = None
@@ -230,29 +195,6 @@ class SimpleAdwApp(Adw.Application):
         except Exception as e:
             # do not break startup on font load failure
             print(f"error applying material icons font at startup: {e}", file=sys.stderr)
-
-        threading.Thread(target=self._check_oem_packages, daemon=True).start()
-
-    def _check_oem_packages(self) -> None:
-        has_oem_package = _has_installed_oem_package()
-        GLib.idle_add(self._apply_oem_check_result, has_oem_package)
-
-    def _apply_oem_check_result(self, has_oem_package: bool) -> bool:
-        self._oem_check_complete = True
-        self._has_oem_package = has_oem_package
-
-        if self._main_menu is not None:
-            self._main_menu.set_password_warning_visible(has_oem_package)
-
-        if self._close_requested:
-            self._close_requested = False
-            if has_oem_package:
-                self._show_exit_warning()
-            elif self._main_window is not None:
-                self._allow_main_window_close = True
-                self._main_window.close()
-
-        return GLib.SOURCE_REMOVE
 
     def do_activate(self) -> None:
         _set_message_locale(os.environ.get("LANGUAGE"))
@@ -320,7 +262,7 @@ class SimpleAdwApp(Adw.Application):
         main_menu = MainMenuPage(oem_profile=self._oem_profile)
         self._main_menu = main_menu
         main_menu.set_password_warning_visible(
-            self._oem_check_complete and self._has_oem_package
+            self._oem_profile != DEFAULT_OEM_PROFILE
         )
         main_menu.register_pages(view_stack)
 
@@ -342,11 +284,7 @@ class SimpleAdwApp(Adw.Application):
             self._allow_main_window_close = False
             return False
 
-        if not self._oem_check_complete:
-            self._close_requested = True
-            return True
-
-        if not self._has_oem_package:
+        if self._oem_profile == DEFAULT_OEM_PROFILE:
             return False
 
         self._show_exit_warning()

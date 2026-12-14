@@ -83,8 +83,16 @@
   padding: 1rem 2rem;
 }
 
+.grid-buttons > button.card {
+  padding: 1rem 2rem;
+}
+
 .grid-buttons box label + label {
   margin-left: 0.5rem;
+}
+
+.recovery-card {
+  padding: 16px;
 }
 
 .footer {

@@ -13,6 +13,8 @@ src/pages/system_customization/*.py /usr/share/policorp-linux-welcome/src/pages/
 src/pages/system_customization/*.ui /usr/share/policorp-linux-welcome/src/pages/system_customization/
 src/pages/system_introduction/*.py /usr/share/policorp-linux-welcome/src/pages/system_introduction/
 src/pages/system_introduction/*.ui /usr/share/policorp-linux-welcome/src/pages/system_introduction/
+src/pages/system_recovery/*.py /usr/share/policorp-linux-welcome/src/pages/system_recovery/
+src/pages/system_recovery/*.ui /usr/share/policorp-linux-welcome/src/pages/system_recovery/
 src/pages/system_specifications/*.py /usr/share/policorp-linux-welcome/src/pages/system_specifications/
 src/pages/system_specifications/*.ui /usr/share/policorp-linux-welcome/src/pages/system_specifications/
 src/pages/users_management/*.py /usr/share/policorp-linux-welcome/src/pages/users_management/

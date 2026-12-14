@@ -252,3 +252,42 @@ msgstr "Set up a user account for each user to protect the individual privacy of
 
 msgid "Configurar Usuários"
 msgstr "Configure Users"
+
+msgid "Sistema de Recuperação"
+msgstr "Recovery System"
+
+msgid "O fabricante do computador recomenda que você crie uma mídia de recuperação para restaurar a máquina em caso de problemas."
+msgstr "Your computer manufacturer recommends that you create recovery media to restore your machine in case of problems."
+
+msgid "Esse procedimento deve levar aproximadamente 10 minutos."
+msgstr "This procedure should take approximately 10 minutes."
+
+msgid "Deseja criar uma mídia de recuperação agora?"
+msgstr "Do you want to create recovery media now?"
+
+msgid "Saiba mais"
+msgstr "Learn more"
+
+msgid "SIM"
+msgstr "YES"
+
+msgid "A mídia de recuperação é um Pen Drive USB que permite fazer uma reinstalação de fábrica caso o sistema pare de funcionar corretamente."
+msgstr "Recovery media is a Pen Drive USB that lets you perform a factory reinstall if the system stops working correctly."
+
+msgid "Antes de iniciar, use um Pen Drive USB vazio e mantenha o computador conectado à energia durante o processo."
+msgstr "Before starting, use an empty Pen Drive USB and keep your computer connected to power during the process."
+
+msgid "Após a criação, mantenha essa mídia em um local seguro para futuras emergências."
+msgstr "After creation, keep this media in a safe place for future emergencies."
+
+msgid "Sobre a Mídia de Recuperação"
+msgstr "About Recovery Media"
+
+msgid "Entendi"
+msgstr "Understood"
+
+msgid "O aplicativo Burnrecover não está disponível neste sistema."
+msgstr "The Burnrecover application is not available on this system."
+
+msgid "Não foi possível iniciar o Burnrecover."
+msgstr "Could not start Burnrecover."

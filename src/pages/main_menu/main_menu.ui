@@ -310,26 +310,19 @@
           </child>
 
           <child>
-            <object class="GtkBox">
+            <object class="GtkButton" id="conditional_option_button">
               <property name="hexpand">True</property>
               <property name="halign">fill</property>
               <style>
                 <class name="card"/>
                 <class name="activatable"/>
               </style>
-              <child>
-                <object class="GtkGestureClick" id="gst_codec_installer"/>
-              </child>
-              <layout>
-                <property name="column">1</property>
-                <property name="row">2</property>
-              </layout>
-              <child>
+              <property name="child">
                 <object class="GtkBox">
                   <property name="hexpand">True</property>
                   <property name="halign">center</property>
                   <child>
-                    <object class="GtkLabel">
+                    <object class="GtkLabel" id="conditional_option_icon">
                       <property name="label">perm_media</property>
                       <style>
                         <class name="material-icons"/>
@@ -338,12 +331,16 @@
                     </object>
                   </child>
                   <child>
-                    <object class="GtkLabel">
+                    <object class="GtkLabel" id="conditional_option_title">
                       <property name="label" translatable="yes">Instalar Codecs Multimídia</property>
                     </object>
                   </child>
                 </object>
-              </child>
+              </property>
+              <layout>
+                <property name="column">1</property>
+                <property name="row">2</property>
+              </layout>
             </object>
           </child>
 
