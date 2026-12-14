@@ -141,7 +141,19 @@ def _graphics_name() -> str:
 
 
 def _company_name(profile: str) -> str:
-    return company_name_for_profile(profile)
+    normalized_profile = profile.strip().lower() if profile else DEFAULT_OEM_PROFILE
+    if normalized_profile in ("vaio", "positivo"):
+        return company_name_for_profile(normalized_profile)
+    if normalized_profile != DEFAULT_OEM_PROFILE:
+        return company_name_for_profile(normalized_profile)
+
+    system_vendor = _read_file("/sys/class/dmi/id/sys_vendor")
+    normalized_vendor = system_vendor.upper()
+    if "VAIO" in normalized_vendor:
+        return company_name_for_profile("vaio")
+    if "POSITIVO" in normalized_vendor:
+        return company_name_for_profile("positivo")
+    return system_vendor or "Policorp Tecnologia"
 
 
 def _storage_values() -> dict[str, Any]:

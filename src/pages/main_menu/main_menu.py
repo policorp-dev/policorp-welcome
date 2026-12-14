@@ -87,6 +87,8 @@ class MainMenuPage(Gtk.Box):
             [Gtk.AccessibleProperty.LABEL], ["YouTube"]
         )
         self.set_oem_profile(oem_profile)
+        self._recovery_available: bool | None = None
+        self.set_recovery_available(None)
         self.set_password_warning_visible(False)
         self.password_warning.connect(
             "button-clicked", self.on_password_window_released
@@ -146,20 +148,6 @@ class MainMenuPage(Gtk.Box):
 
     def set_oem_profile(self, profile: str) -> None:
         self.oem_profile = profile
-        if profile == DEFAULT_OEM_PROFILE:
-            option_title = _("Instalar Codecs Multimídia")
-            option_icon = "perm_media"
-            option_accessible_label = option_title
-        else:
-            option_title = _("Sistema de Recuperação")
-            option_icon = "settings_backup_restore"
-            option_accessible_label = option_title
-        self.conditional_option_title.set_label(option_title)
-        self.conditional_option_icon.set_label(option_icon)
-        self.conditional_option_button.update_property(
-            [Gtk.AccessibleProperty.LABEL], [option_accessible_label]
-        )
-
         access_url, linkedin_url, youtube_url = _LINKS_BY_PROFILE.get(
             profile, _LINKS_BY_PROFILE["policorp"]
         )
@@ -174,6 +162,22 @@ class MainMenuPage(Gtk.Box):
         self.linkedin_link.set_sensitive(True)
         self.youtube_link.set_uri(youtube_url)
         self.youtube_link.set_sensitive(True)
+
+    def set_recovery_available(self, available: bool | None) -> None:
+        self._recovery_available = available
+        is_recovery_option = available is True
+        option_title = _(
+            "Sistema de Recuperação"
+            if is_recovery_option
+            else "Instalar Codecs Multimídia"
+        )
+        option_icon = "settings_backup_restore" if is_recovery_option else "perm_media"
+        self.conditional_option_title.set_label(option_title)
+        self.conditional_option_icon.set_label(option_icon)
+        self.conditional_option_button.set_sensitive(available is not None)
+        self.conditional_option_button.update_property(
+            [Gtk.AccessibleProperty.LABEL], [option_title]
+        )
 
     def set_password_warning_visible(self, visible: bool) -> None:
         self.password_warning.set_revealed(visible)
@@ -209,11 +213,10 @@ class MainMenuPage(Gtk.Box):
         self.video_link.connect("clicked", introduction_page.on_video_button_clicked)
         view_stack.add_titled(introduction_page, "system_introduction", _("Introdução ao Sistema"))
 
-        if self.oem_profile != DEFAULT_OEM_PROFILE:
-            recovery_page = SystemRecoveryPage()
-            view_stack.add_titled(
-                recovery_page, "system_recovery", _("Sistema de Recuperação")
-            )
+        recovery_page = SystemRecoveryPage()
+        view_stack.add_titled(
+            recovery_page, "system_recovery", _("Sistema de Recuperação")
+        )
 
         specifications_page = SystemSpecificationsPage(oem_profile=self.oem_profile)
         view_stack.add_titled(specifications_page, "system_specifications", _("Informações do Sistema"))
@@ -249,7 +252,7 @@ class MainMenuPage(Gtk.Box):
             )
 
     def on_conditional_option_clicked(self, *_args: object) -> None:
-        if self.oem_profile != DEFAULT_OEM_PROFILE:
+        if self._recovery_available is True:
             title = (self.conditional_option_title.get_label() or "").strip()
             self.emit("open-page", "system_recovery", title)
             return

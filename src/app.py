@@ -18,13 +18,16 @@ import os
 import re
 import shlex
 import sys
+import threading
 from pathlib import Path
 
 from oem import (
     DEFAULT_OEM_PROFILE,
     OEM_PROFILES,
     company_name_for_profile,
+    PASSWORD_STATUS_MARKER,
     normalize_oem_profile,
+    recovery_conditions_met,
 )
 
 
@@ -185,6 +188,10 @@ class SimpleAdwApp(Adw.Application):
         self._oem_profile = APP_OEM_PROFILE
         self._about_company_name = company_name_for_profile(self._oem_profile)
         self._allow_main_window_close = False
+        self._recovery_check_started = False
+        self._recovery_check_complete = False
+        self._recovery_conditions_met = False
+        self._close_requested_during_recovery_check = False
         self._main_window: Adw.ApplicationWindow | None = None
         self._view_stack: Adw.ViewStack | None = None
         self._main_menu = None
@@ -249,7 +256,12 @@ class SimpleAdwApp(Adw.Application):
         back_button.connect("clicked", on_back_clicked)
         about_button.connect("clicked", lambda _button: self._show_about(window))
 
-        view_stack.connect("notify::visible-child-name", lambda *_: update_back_visibility())
+        def on_visible_child_changed(*_args: object) -> None:
+            update_back_visibility()
+            if view_stack.props.visible_child_name == "main_menu":
+                self._update_password_warning()
+
+        view_stack.connect("notify::visible-child-name", on_visible_child_changed)
 
         # load pages (.ui + .py) and add to view stack
         try:
@@ -261,10 +273,10 @@ class SimpleAdwApp(Adw.Application):
 
         main_menu = MainMenuPage(oem_profile=self._oem_profile)
         self._main_menu = main_menu
-        main_menu.set_password_warning_visible(
-            self._oem_profile != DEFAULT_OEM_PROFILE
-        )
         main_menu.register_pages(view_stack)
+        if self._recovery_check_complete:
+            main_menu.set_recovery_available(self._recovery_conditions_met)
+            self._update_password_warning()
 
         def on_open_page(_page: object, target_page: str, card_title: str) -> None:
             self.selected_header_title = card_title
@@ -276,6 +288,50 @@ class SimpleAdwApp(Adw.Application):
         update_back_visibility()
 
         window.present()
+        self._start_recovery_check()
+
+    def _start_recovery_check(self) -> None:
+        if self._recovery_check_started:
+            return
+        self._recovery_check_started = True
+
+        def check_recovery_conditions() -> None:
+            try:
+                available = recovery_conditions_met()
+            except Exception:
+                available = False
+            GLib.idle_add(self._on_recovery_check_complete, available)
+
+        threading.Thread(target=check_recovery_conditions, daemon=True).start()
+
+    def _on_recovery_check_complete(self, available: bool) -> bool:
+        self._recovery_conditions_met = available
+        self._recovery_check_complete = True
+        if self._main_menu is not None:
+            self._main_menu.set_recovery_available(available)
+        self._update_password_warning()
+
+        if self._close_requested_during_recovery_check:
+            self._close_requested_during_recovery_check = False
+            if self._should_show_password_warning():
+                self._show_exit_warning()
+            elif self._main_window is not None:
+                self._allow_main_window_close = True
+                self._main_window.close()
+        return GLib.SOURCE_REMOVE
+
+    def _should_show_password_warning(self) -> bool:
+        return (
+            self._recovery_check_complete
+            and self._recovery_conditions_met
+            and not PASSWORD_STATUS_MARKER.is_file()
+        )
+
+    def _update_password_warning(self) -> None:
+        if self._main_menu is not None:
+            self._main_menu.set_password_warning_visible(
+                self._should_show_password_warning()
+            )
 
     def _on_main_window_close_request(
         self, _window: Adw.ApplicationWindow
@@ -284,7 +340,14 @@ class SimpleAdwApp(Adw.Application):
             self._allow_main_window_close = False
             return False
 
-        if self._oem_profile == DEFAULT_OEM_PROFILE:
+        if not self._recovery_check_complete:
+            self._close_requested_during_recovery_check = True
+            return True
+
+        return self._continue_close_request()
+
+    def _continue_close_request(self) -> bool:
+        if not self._should_show_password_warning():
             return False
 
         self._show_exit_warning()
