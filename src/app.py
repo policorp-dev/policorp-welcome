@@ -17,6 +17,7 @@ import locale
 import os
 import re
 import shlex
+import subprocess
 import sys
 import threading
 from pathlib import Path
@@ -203,6 +204,7 @@ class SimpleAdwApp(Adw.Application):
         self._oem_profile = APP_OEM_PROFILE
         self._about_company_name = company_name_for_profile(self._oem_profile)
         self._allow_main_window_close = False
+        self._close_finalization_started = False
         self._recovery_check_started = False
         self._recovery_check_complete = False
         self._recovery_conditions_met = False
@@ -225,6 +227,8 @@ class SimpleAdwApp(Adw.Application):
         if existing is not None:
             existing.present()
             return
+
+        self._close_finalization_started = False
 
         try:
             ui.apply_global_css()
@@ -330,9 +334,8 @@ class SimpleAdwApp(Adw.Application):
             self._close_requested_during_recovery_check = False
             if self._should_show_password_warning():
                 self._show_exit_warning()
-            elif self._main_window is not None:
-                self._allow_main_window_close = True
-                self._main_window.close()
+            else:
+                self._finalize_close()
         return GLib.SOURCE_REMOVE
 
     def _should_show_password_warning(self) -> bool:
@@ -362,11 +365,43 @@ class SimpleAdwApp(Adw.Application):
         return self._continue_close_request()
 
     def _continue_close_request(self) -> bool:
-        if not self._should_show_password_warning():
-            return False
+        if self._should_show_password_warning():
+            self._show_exit_warning()
+        else:
+            self._finalize_close()
 
-        self._show_exit_warning()
         return True
+
+    def _finalize_close(self) -> None:
+        if self._close_finalization_started:
+            return
+        self._close_finalization_started = True
+
+        def notify_data_sender_and_close() -> None:
+            try:
+                result = subprocess.run(
+                    ["dpkg", "-l"],
+                    capture_output=True,
+                    timeout=5,
+                )
+            except (OSError, subprocess.SubprocessError) as error:
+                print(f"error checking oem-data-sender: {error}", file=sys.stderr)
+            else:
+                if b"oem-data-sender" in result.stdout:
+                    try:
+                        Path("/opt/.sender").write_text("0\n", encoding="utf-8")
+                    except OSError as error:
+                        print(f"error updating /opt/.sender: {error}", file=sys.stderr)
+
+            GLib.idle_add(self._complete_close_finalization)
+
+        threading.Thread(target=notify_data_sender_and_close, daemon=True).start()
+
+    def _complete_close_finalization(self) -> bool:
+        if self._main_window is not None:
+            self._allow_main_window_close = True
+            self._main_window.close()
+        return GLib.SOURCE_REMOVE
 
     def _show_exit_warning(self) -> None:
         if self._main_window is None:
@@ -404,8 +439,7 @@ class SimpleAdwApp(Adw.Application):
             return
 
         if response == "close-anyway" and self._main_window is not None:
-            self._allow_main_window_close = True
-            self._main_window.close()
+            self._finalize_close()
 
     def _show_about(self, main_window: Adw.ApplicationWindow) -> None:
         if self.about_window is not None and self.about_window.get_visible():

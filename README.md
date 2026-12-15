@@ -80,6 +80,8 @@ Depois da instalação, encerre e abra novamente o aplicativo pelo lançador par
 
 O perfil de apresentação é informado ao inicializador com `--oem vaio`, `--oem positivo` ou `--oem policorp` (também aceita letras maiúsculas). Quando `--oem` não é fornecido, o inicializador procura `oem-vaio` e `oem-positivo` na saída completa de `dpkg -l`, com prioridade para VAIO e fallback para Policorp; se a consulta falhar ou não houver correspondência, usa Policorp. Um `--oem` explícito prevalece e não dispara a detecção. A execução direta de `src/app.py` continua usando Policorp quando o perfil não é informado. O perfil selecionado define a empresa no Sobre e os links da página principal, incluindo LinkedIn e YouTube. Em Informações do Sistema, VAIO e Positivo prevalecem quando informados; no perfil padrão `policorp`, a empresa é obtida de `/sys/class/dmi/id/sys_vendor`, como no legado: fabricantes reconhecidos são exibidos como `VAIO` ou `Positivo Tecnologia SA`, os demais mantêm o nome retornado pelo sistema e, se a leitura falhar ou estiver vazia, é exibido `Policorp Tecnologia`.
 
+Ao confirmar o fechamento, o aplicativo procura `oem-data-sender` na saída completa de `dpkg -l` e, se encontrar essa sequência, tenta gravar `0` seguido de uma quebra de linha em `/opt/.sender`, como no legado. A caixa “Enviar informações do Sistema” não controla essa gravação; o arquivo é apenas uma sinalização ao componente externo, e o projeto não inclui o `oem-data-sender` nem confirma que dados foram enviados. Falhas na consulta ou na gravação são registradas, mas não impedem o fechamento.
+
 Após editar `po/en.po`, regenere o catálogo usado ao executar o checkout:
 
 ```
