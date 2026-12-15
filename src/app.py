@@ -42,6 +42,20 @@ def _is_c_locale(locale_name: str) -> bool:
     return language.upper() in {"C", "POSIX"}
 
 
+def _preserve_portuguese_fallback(language: str) -> str:
+    preferences = language.split(":")
+    for index, preference in enumerate(preferences):
+        normalized = preference.strip().split("@", 1)[0].split(".", 1)[0]
+        normalized = normalized.replace("-", "_").lower()
+        if normalized == "pt" or normalized.startswith("pt_"):
+            if index + 1 < len(preferences) and _is_c_locale(preferences[index + 1]):
+                return language
+            return ":".join(
+                (*preferences[: index + 1], "C", *preferences[index + 1 :])
+            )
+    return language
+
+
 def _set_message_locale(language: str | None) -> None:
     if not language:
         return
@@ -107,6 +121,7 @@ def _configure_arguments(argv: list[str]) -> tuple[list[str], str]:
             if options.language is not None:
                 parser.error("--language requires a non-empty locale")
         else:
+            language = _preserve_portuguese_fallback(language)
             os.environ["LANGUAGE"] = language
             _set_message_locale(language)
 

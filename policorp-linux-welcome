@@ -1,31 +1,14 @@
 #!/usr/bin/python3
 
-import locale
 import os
 import sys
 from pathlib import Path
 
 
-def _is_c_locale(locale_name: str) -> bool:
-    language = locale_name.split(".", 1)[0].split("@", 1)[0]
-    return language.upper() in {"C", "POSIX"}
-
-
 def _session_language() -> str:
-    try:
-        locale.setlocale(locale.LC_ALL, "")
-    except locale.Error:
-        pass
-
-    try:
-        message_locale = locale.setlocale(locale.LC_MESSAGES)
-    except locale.Error:
-        message_locale = "C"
-
-    language_preference = os.environ.get("LANGUAGE")
-    if language_preference and not _is_c_locale(message_locale):
-        return language_preference
-    return message_locale
+    language = os.environ.get("LANG", "en_US")
+    language_code = language.split(".", 1)[0]
+    return "pt_BR" if language_code == "pt_BR" else "en"
 
 
 def main() -> int:
@@ -34,14 +17,17 @@ def main() -> int:
         for argument in sys.argv[1:]
     ):
         sys.argv[1:1] = ["--language", _session_language()]
+
+    src_dir = Path(__file__).resolve().parent / "src"
+    sys.path.insert(0, str(src_dir))
+
     if not any(
         argument == "--oem" or argument.startswith("--oem=")
         for argument in sys.argv[1:]
     ):
-        sys.argv[1:1] = ["--oem", "policorp"]
+        from oem import detect_oem_profile
 
-    src_dir = Path(__file__).resolve().parent / "src"
-    sys.path.insert(0, str(src_dir))
+        sys.argv[1:1] = ["--oem", detect_oem_profile()]
 
     from app import main as app_main
 

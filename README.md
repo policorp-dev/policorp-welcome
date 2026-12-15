@@ -58,19 +58,27 @@ cd policorp-welcome
 ./policorp-linux-welcome
 ```
 
-O aplicativo usa GNU gettext para traduzir a interface. O português é o texto original e o catálogo inglês fica em `po/en.po`; mensagens sem tradução continuam aparecendo em português. Para testar o inglês, defina `LANGUAGE=en` ou use `--language en`:
+O aplicativo usa GNU gettext para traduzir a interface. O português é o texto original e o catálogo inglês fica em `po/en.po`; mensagens sem tradução continuam aparecendo em português. Quando uma lista de idiomas contém português, o aplicativo insere `C` depois da primeira preferência portuguesa para que a ausência de catálogo em português não faça o gettext selecionar uma preferência inglesa posterior. Como no Python legado, o inicializador consulta somente `LANG`: se o valor antes do primeiro ponto for exatamente `pt_BR`, passa `--language pt_BR`; em qualquer outro caso, passa `--language en`. Assim, `LANGUAGE`, `LC_ALL` e `LC_MESSAGES` não alteram essa escolha padrão. Para testar o inglês, use `--language en`:
 
 Exemplos de inicialização em inglês, incluindo a execução direta de `src/app.py`:
 
 ```
-LANGUAGE=en ./policorp-linux-welcome
 ./policorp-linux-welcome --language en
 python3 src/app.py --language en
 ```
 
-O inicializador transmite automaticamente o locale ativo da sessão como `--language` quando a opção não é fornecida; um `--language` explícito prevalece. O argumento é tratado antes da inicialização do GTK, e tanto GTK quanto Python usam o mesmo domínio e catálogo gettext.
+O inicializador transmite automaticamente a escolha derivada de `LANG` como `--language`; um `--language` explícito prevalece. A preferência portuguesa é normalizada em `src/app.py` antes da inicialização do GTK. Na execução direta de `src/app.py`, sem `--language`, a seleção continua a cargo das preferências gettext do ambiente. Tanto GTK quanto Python usam o mesmo domínio e catálogo gettext.
 
-O perfil de apresentação é informado ao inicializador com `--oem vaio`, `--oem positivo` ou `--oem policorp` (também aceita letras maiúsculas). Se `--oem` não for fornecido, o inicializador usa `policorp`; a execução direta de `src/app.py` segue o mesmo padrão. Esse perfil escolhe a empresa no Sobre e os links. Em Informações do Sistema, VAIO e Positivo prevalecem quando informados; no perfil padrão `policorp`, a empresa é obtida de `/sys/class/dmi/id/sys_vendor`, como no legado: fabricantes reconhecidos são exibidos como `VAIO` ou `Positivo Tecnologia SA`, os demais mantêm o nome retornado pelo sistema e, se a leitura falhar ou estiver vazia, é exibido `Policorp Tecnologia`.
+Os arquivos `.desktop` chamam o inicializador instalado em `/usr/share/policorp-linux-welcome/`, não os arquivos do checkout. Para distribuir uma correção de idioma, gere e instale a nova versão do pacote:
+
+```
+debuild -uc -us
+sudo apt install ../policorp-linux-welcome_2.1.Policorp-6_*.deb
+```
+
+Depois da instalação, encerre e abra novamente o aplicativo pelo lançador para usar a versão atualizada.
+
+O perfil de apresentação é informado ao inicializador com `--oem vaio`, `--oem positivo` ou `--oem policorp` (também aceita letras maiúsculas). Quando `--oem` não é fornecido, o inicializador procura `oem-vaio` e `oem-positivo` na saída completa de `dpkg -l`, com prioridade para VAIO e fallback para Policorp; se a consulta falhar ou não houver correspondência, usa Policorp. Um `--oem` explícito prevalece e não dispara a detecção. A execução direta de `src/app.py` continua usando Policorp quando o perfil não é informado. O perfil selecionado define a empresa no Sobre e os links da página principal, incluindo LinkedIn e YouTube. Em Informações do Sistema, VAIO e Positivo prevalecem quando informados; no perfil padrão `policorp`, a empresa é obtida de `/sys/class/dmi/id/sys_vendor`, como no legado: fabricantes reconhecidos são exibidos como `VAIO` ou `Positivo Tecnologia SA`, os demais mantêm o nome retornado pelo sistema e, se a leitura falhar ou estiver vazia, é exibido `Policorp Tecnologia`.
 
 Após editar `po/en.po`, regenere o catálogo usado ao executar o checkout:
 

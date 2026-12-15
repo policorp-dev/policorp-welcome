@@ -27,6 +27,17 @@ def company_name_for_profile(profile: str | None) -> str:
     return _COMPANY_NAMES.get(normalized, _COMPANY_NAMES[DEFAULT_OEM_PROFILE])
 
 
+def detect_oem_profile() -> str:
+    output = _run_detection_command(["dpkg", "-l"])
+    if output is None:
+        return DEFAULT_OEM_PROFILE
+    if "oem-vaio" in output:
+        return "vaio"
+    if "oem-positivo" in output:
+        return "positivo"
+    return DEFAULT_OEM_PROFILE
+
+
 def _run_detection_command(command: list[str]) -> str | None:
     try:
         result = subprocess.run(
