@@ -16,7 +16,6 @@ import gzip
 import locale
 import os
 import re
-import shlex
 import subprocess
 import sys
 import threading
@@ -25,7 +24,6 @@ from pathlib import Path
 from oem import (
     DEFAULT_OEM_PROFILE,
     OEM_PROFILES,
-    company_name_for_profile,
     PASSWORD_STATUS_MARKER,
     normalize_oem_profile,
     recovery_conditions_met,
@@ -166,28 +164,9 @@ def _read_app_version(changelog_path: Path | None = None) -> str:
     return _NOT_AVAILABLE
 
 
-def _read_system_name(os_release_path: Path | None = None) -> str:
-    path = os_release_path or Path("/etc/os-release")
-    try:
-        lines = path.read_text(encoding="utf-8").splitlines()
-    except (OSError, UnicodeError):
-        return "Policorp Linux"
-
-    for line in lines:
-        key, separator, value = line.partition("=")
-        if key != "PRETTY_NAME" or not separator:
-            continue
-        try:
-            parsed = shlex.split(value, posix=True)
-        except ValueError:
-            return "Policorp Linux"
-        return parsed[0] if len(parsed) == 1 and parsed[0] else "Policorp Linux"
-    return "Policorp Linux"
-
-
 APP_NAME = "Policorp Linux Welcome"
 APP_VERSION = _read_app_version()
-SYSTEM_NAME = _read_system_name()
+APP_DEVELOPER_NAME = "Policorp Tecnologia Ltda"
 APP_ICON = "home"
 
 
@@ -202,7 +181,6 @@ class SimpleAdwApp(Adw.Application):
         self.selected_header_title = ""
         self.about_window: Adw.AboutWindow | None = None
         self._oem_profile = APP_OEM_PROFILE
-        self._about_company_name = company_name_for_profile(self._oem_profile)
         self._allow_main_window_close = False
         self._close_finalization_started = False
         self._recovery_check_started = False
@@ -453,8 +431,7 @@ class SimpleAdwApp(Adw.Application):
             title=_("Sobre"),
             application_name=APP_NAME,
             version=APP_VERSION,
-            developer_name=self._about_company_name or _("Carregando…"),
-            comments=SYSTEM_NAME,
+            developer_name=APP_DEVELOPER_NAME,
             application_icon=APP_ICON,
         )
         about_window.connect("close-request", self._on_about_closed)
