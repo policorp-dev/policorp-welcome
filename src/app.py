@@ -142,25 +142,73 @@ import ui_utils as ui
 _NOT_AVAILABLE = _("Não disponível")
 
 
-def _read_app_version(changelog_path: Path | None = None) -> str:
-    paths = (changelog_path,) if changelog_path is not None else (
-        Path(__file__).resolve().parent.parent / "debian" / "changelog",
-        Path("/usr/share/doc/policorp-linux-welcome/changelog.Debian.gz"),
-    )
-    for path in paths:
-        try:
-            if path.suffix == ".gz":
-                with gzip.open(path, "rt", encoding="utf-8") as changelog:
-                    header = changelog.readline()
-            else:
-                with path.open(encoding="utf-8") as changelog:
-                    header = changelog.readline()
-        except (OSError, UnicodeError):
-            continue
+def _read_changelog_version(path: Path) -> str | None:
+    try:
+        if path.suffix == ".gz":
+            with gzip.open(path, "rt", encoding="utf-8") as changelog:
+                header = changelog.readline()
+        else:
+            with path.open(encoding="utf-8") as changelog:
+                header = changelog.readline()
+    except (OSError, UnicodeError):
+        return None
 
-        match = re.match(r"^\S+\s+\(([^()\s]+)\)(?:\s|$)", header)
-        if match:
-            return match.group(1)
+    match = re.match(r"^\S+\s+\(([^()\s]+)\)(?:\s|$)", header)
+    return match.group(1) if match else None
+
+
+def _read_installed_package_version() -> str | None:
+    try:
+        result = subprocess.run(
+            [
+                "dpkg-query",
+                "-W",
+                "-f=${db:Status-Status}\\n${Version}",
+                "policorp-linux-welcome",
+            ],
+            capture_output=True,
+            check=False,
+            text=True,
+            timeout=5,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+
+    package_status, separator, version = result.stdout.partition("\n")
+    version = version.strip()
+    if (
+        result.returncode != 0
+        or not separator
+        or package_status != "installed"
+        or not re.fullmatch(r"[0-9][A-Za-z0-9.+:~-]*", version)
+    ):
+        return None
+    return version
+
+
+def _read_app_version(changelog_path: Path | None = None) -> str:
+    if changelog_path is not None:
+        return _read_changelog_version(changelog_path) or _NOT_AVAILABLE
+
+    checkout_changelog = (
+        Path(__file__).resolve().parent.parent / "debian" / "changelog"
+    )
+    version = _read_changelog_version(checkout_changelog)
+    if version:
+        return version
+
+    version = _read_installed_package_version()
+    if version:
+        return version
+
+    for path in (
+        Path("/usr/share/doc/policorp-linux-welcome/changelog.gz"),
+        Path("/usr/share/doc/policorp-linux-welcome/changelog.Debian.gz"),
+    ):
+        version = _read_changelog_version(path)
+        if version:
+            return version
+
     return _NOT_AVAILABLE
 
 

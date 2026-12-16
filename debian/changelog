@@ -1,3 +1,9 @@
+policorp-linux-welcome (2.1.0) stable; urgency=medium
+
+  * Reestruturar layout e tecnologias utilizadas para nova versao com componentes GTK/ADW nativos
+
+ -- Vinicius Neves <vinicius.neves@policorp.com.br>  Tue, 15 Dec 2026 23:36:00 -0500
+
 policorp-linux-welcome (2.1.Policorp-5) stable; urgency=medium
 
   * Corrigir launch do burnrecover
