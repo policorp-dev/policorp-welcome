@@ -1,7 +1,7 @@
 Source: policorp-linux-welcome
 Section: misc
 Priority: optional
-Maintainer: Jorge Neto <jorge.neto@policorp.com.br>
+Maintainer: Vinicius Neves <vinicius.neves@policorp.com.br>
 Build-Depends:
     debhelper (>= 11),
     gettext,
